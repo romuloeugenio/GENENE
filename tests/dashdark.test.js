@@ -100,10 +100,10 @@ function executarTestesDashDark() {
         'DashDark mantém a cor original das linhas de grade'
     );
     document.body.classList.classes.add('tema-dashboard');
-    conferirDark(temaClaroDashDark() && corLegendaDashDark() === '#607080', 'Dash Select usa texto de gráfico legível no tema claro');
+    conferirDark(temaClaroDashDark() && corLegendaDashDark() === '#607080', 'Dashboard Usina usa texto de gráfico legível no tema claro');
     conferirDark(
         corGradeVerticalDashDark() === 'rgba(100, 116, 139, 0.18)',
-        'Dash Select usa linhas de grade mais escuras no eixo vertical'
+        'Dashboard Usina usa linhas de grade mais escuras no eixo vertical'
     );
     document.body.classList.classes.clear();
 
@@ -225,7 +225,7 @@ function executarTestesDashDark() {
     document.body.classList.classes.add('tema-dashboard');
     conferirDark(
         configuracaoDistribuicaoDespesasDark(agruparDark(dadosDark.serie, inicioDark, dadosDark.fim)).options.radius === '90%',
-        'Dash Select reduz o raio do gráfico de rosca em 10%'
+        'Dashboard Usina reduz o raio do gráfico de rosca em 10%'
     );
     document.body.classList.classes.clear();
     conferirDark(document.getElementById('tabela-producao').children.length === 2, 'Tabela acompanha o botão 1A');
@@ -264,7 +264,7 @@ function executarTestesDashDark() {
         }
     });
     document.body.classList.classes.clear();
-    conferirDark(horasExtrasClaras.fill === true && horasExtrasClaras.borderColor === '#0284C7', 'Dash Select exibe horas extras como área azul');
+    conferirDark(horasExtrasClaras.fill === true && horasExtrasClaras.borderColor === '#0284C7', 'Dashboard Usina exibe horas extras como área azul');
     conferirDark(fundoHorasExtras === gradienteArea && paradasGradiente.length === 2, 'Área de horas extras recebe preenchimento em degradê');
     const acumulado = graficosTeste[3];
     conferirDark(acumulado.data.datasets.length === 5 && acumulado.data.datasets.every(serie => serie.type === 'line'), 'Acumulado possui cinco séries em linhas');

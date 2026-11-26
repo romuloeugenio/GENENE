@@ -195,6 +195,7 @@ foreach ($todasUsinas as $usina) {
 }
 
 $titulo = 'Dashboard';
+$menuCompacto = true;
 require __DIR__ . '/header.php';
 
 ?>

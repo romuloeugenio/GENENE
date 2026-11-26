@@ -53,7 +53,7 @@ $titulo = 'Produção Estimada';
 require __DIR__ . '/../header.php';
 
 ?>
-            <section class="painel">
+            <section class="painel painel-producao-estimada">
                 <label for="pesquisar">Pesquisar</label>
                 <input type="search" id="pesquisar" placeholder="Digite para filtrar os registros">
 

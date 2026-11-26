@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id_usina = lerCampo($_POST, 'id_usina');
     $mes_estimado = lerCampo($_POST, 'mes_estimado');
     $producao = lerCampo($_POST, 'producao');
-    $producao_normalizada = preg_match('/^\d{1,10},\d{1,2}$/D', $producao) === 1
+    $producao_normalizada = preg_match('/^\d{1,10},\d{1,3}$/D', $producao) === 1
         ? str_replace(',', '.', $producao)
         : $producao;
     $mes_estimado_data = $mes_estimado . '-01';
@@ -61,8 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erros[] = 'Mês estimado: selecione um mês válido.';
     }
 
-    if (!numeroValido($producao_normalizada)) {
-        $erros[] = 'Produção: informe um número positivo ou zero, com até duas casas decimais.';
+    if (preg_match('/^\d{1,10}(\.\d{1,3})?$/D', $producao_normalizada) !== 1) {
+        $erros[] = 'Produção: informe um número positivo ou zero, com até três casas decimais.';
     }
 
     if (empty($erros)) {
@@ -139,10 +139,10 @@ require __DIR__ . '/../header.php';
                         </div>
 
                         <div class="campo">
-                            <label for="producao">Produção estimada</label>
+                            <label for="producao">Produção estimada em MWh</label>
                             <input type="text" id="producao" name="producao" inputmode="decimal"
                                    value="<?= escapar($producao) ?>" maxlength="13"
-                                   pattern="[0-9]{1,10}([,.][0-9]{1,2})?" required>
+                                   pattern="[0-9]{1,10}([,.][0-9]{1,3})?" required>
                         </div>
                     </div>
 

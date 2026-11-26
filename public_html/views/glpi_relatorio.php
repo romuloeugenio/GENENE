@@ -21,9 +21,13 @@ $meses = [
     '11' => 'Novembro',
     '12' => 'Dezembro'
 ];
+$rotuloMesGrafico = static function (DateTimeInterface $data) use ($meses) {
+    return ucfirst(strtolower(substr($meses[$data->format('m')], 0, 3))) . ' ' . $data->format('y');
+};
 $relatorio = [];
 $resumoMtfr = [];
 $periodosRelatorio = [];
+$rotulosGraficosMensais = [];
 $agora = new DateTimeImmutable('now');
 $fimPeriodoPadrao = $agora->setTime((int) $agora->format('H'), (int) $agora->format('i'), 0);
 $agoraIso = $fimPeriodoPadrao->format('Y-m-d\TH:i');
@@ -90,6 +94,7 @@ if ($inicioPeriodoReparo === null || $fimDataReparo === null || $inicioPeriodoRe
     while ($mesPeriodo <= $ultimoMesPeriodo) {
         $chaveMes = $mesPeriodo->format('Y-m');
         $periodosRelatorio[$chaveMes] = $meses[$mesPeriodo->format('m')] . ' ' . $mesPeriodo->format('Y');
+        $rotulosGraficosMensais[$chaveMes] = $rotuloMesGrafico($mesPeriodo);
         $relatorio[$chaveMes] = ['quantidade' => 0, 'soma_horas' => 0, 'solucionados' => 0, 'media_horas' => null];
         $resumoMtfr[$chaveMes] = ['soma_horas' => 0, 'quantidade' => 0, 'media_horas' => null];
         $mesPeriodo = $mesPeriodo->add(new DateInterval('P1M'));
@@ -418,14 +423,14 @@ try {
     }
     unset($dadosMes);
 
-    foreach ($periodosRelatorio as $mes => $nome) {
-        $dadosGraficoSla['rotulos'][] = $nome;
+    foreach ($rotulosGraficosMensais as $mes => $rotulo) {
+        $dadosGraficoSla['rotulos'][] = $rotulo;
         $dadosGraficoSla['medias'][] = $relatorio[$mes]['media_horas'];
 
         $resumoMtfr[$mes]['media_horas'] = $resumoMtfr[$mes]['quantidade'] > 0
             ? $resumoMtfr[$mes]['soma_horas'] / $resumoMtfr[$mes]['quantidade']
             : null;
-        $dadosGraficoMtfr['rotulos'][] = $nome;
+        $dadosGraficoMtfr['rotulos'][] = $rotulo;
         $dadosGraficoMtfr['medias'][] = $resumoMtfr[$mes]['media_horas'];
     }
 
@@ -549,7 +554,7 @@ try {
                     $rotulo = $inicioSemana->format('d/m');
                 } else {
                     $chave = $data->format('Y-m');
-                    $rotulo = $data->format('m/Y');
+                    $rotulo = $rotuloMesGrafico($data);
                 }
 
                 if (!isset($agrupamentosReparo[$chave])) {
@@ -586,8 +591,8 @@ foreach ($ordensReparo as $ordem) {
     $reparosPorMes[$mesReparo]['soma_horas'] += $ordem['horas'];
     $reparosPorMes[$mesReparo]['quantidade']++;
 }
-foreach ($periodosRelatorio as $mes => $nome) {
-    $dadosGraficoIndicadores['rotulos'][] = $nome;
+foreach ($rotulosGraficosMensais as $mes => $rotulo) {
+    $dadosGraficoIndicadores['rotulos'][] = $rotulo;
     $dadosGraficoIndicadores['sla'][] = $relatorio[$mes]['media_horas'];
     $dadosGraficoIndicadores['mtfr'][] = $resumoMtfr[$mes]['media_horas'];
     $quantidadeSlaSelecionada += $relatorio[$mes]['solucionados'];
@@ -602,6 +607,7 @@ $rotuloPeriodo = $inicioPeriodoReparo !== null
     ? $inicioPeriodoReparo->format('d/m/Y H:i') . ' a ' . $fimDataReparo->format('d/m/Y H:i')
     : $dataInicialReparo . ' a ' . $dataFinalReparo;
 
+$menuCompacto = true;
 require __DIR__ . '/../views/header.php';
 
 ?>
@@ -622,11 +628,11 @@ require __DIR__ . '/../views/header.php';
             </script>
             <section class="painel" aria-label="Seleção do período do relatório">
                 <form method="get" action="<?= escapar(endereco('views/glpi_relatorio.php')) ?>" class="filtro-periodo">
-                    <div class="w-60">
+                    <div class="filtro-periodo__campo">
                         <label for="inicio-relatorio">Data e hora inicial</label>
                         <input type="datetime-local" id="inicio-relatorio" name="inicio" value="<?= escapar($dataInicialReparo) ?>" min="1000-01-01T00:00" max="<?= escapar($agoraIso) ?>" required>
                     </div>
-                    <div class="w-60">
+                    <div class="filtro-periodo__campo">
                         <label for="fim-relatorio">Data e hora final</label>
                         <input type="datetime-local" id="fim-relatorio" name="fim" value="<?= escapar($dataFinalReparo) ?>" min="1000-01-01T00:00" max="<?= escapar($agoraIso) ?>" required>
                     </div>
@@ -743,7 +749,7 @@ require __DIR__ . '/../views/header.php';
                     </div>
                     <details>
                         <summary>Consultar os valores dos gráficos</summary>
-                        <div class="tabela-scroll max-h-[600px] overflow-y-auto">
+                        <div class="tabela-scroll tabela-scroll--glpi">
                             <table>
                                 <thead>
                                     <tr>
@@ -835,7 +841,7 @@ require __DIR__ . '/../views/header.php';
 
                         <details>
                             <summary>Consultar os valores dos gráficos</summary>
-                            <div class="tabela-scroll max-h-[600px] overflow-y-auto">
+                            <div class="tabela-scroll tabela-scroll--glpi">
                                 <table>
                                     <thead>
                                         <tr>
@@ -937,7 +943,7 @@ require __DIR__ . '/../views/header.php';
 
                     <details>
                         <summary>Consultar os valores dos gráficos</summary>
-                        <div class="tabela-scroll max-h-[600px] overflow-y-auto">
+                        <div class="tabela-scroll tabela-scroll--glpi">
                             <table>
                                 <thead>
                                     <tr>

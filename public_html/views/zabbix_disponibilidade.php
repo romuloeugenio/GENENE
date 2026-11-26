@@ -22,6 +22,10 @@ $quantidadeEventos = 0;
 $apiUrlUsaHttp = false;
 $fimPeriodoLimitadoAgora = false;
 $fimPeriodoEfetivo = null;
+$mostrarGraficoDisponibilidadeMensal = false;
+$dadosGraficoDisponibilidadeMensal = ['rotulos' => [], 'disponibilidades' => []];
+$periodosRapidos = ['7D' => '7 dias', '30D' => '30 dias', '3M' => '3 meses', '6M' => '6 meses', '1A' => '1 ano'];
+$periodoRapido = '';
 
 if ($pesquisado) {
     validarToken();
@@ -30,12 +34,35 @@ if ($pesquisado) {
     $fim = lerCampo($_POST, 'fim', $fim);
 
     try {
+        $periodoRapido = lerCampo($_POST, 'periodo_rapido', '');
+        if ($periodoRapido !== '') {
+            if (!isset($periodosRapidos[$periodoRapido])) {
+                throw new InvalidArgumentException('Selecione um período rápido válido.');
+            }
+            $hoje = new DateTimeImmutable('today');
+            $fim = $hoje->format('Y-m-d');
+            if ($periodoRapido === '7D' || $periodoRapido === '30D') {
+                $dias = $periodoRapido === '7D' ? 7 : 30;
+                $inicio = $hoje->modify('-' . ($dias - 1) . ' days')->format('Y-m-d');
+            } else {
+                $meses = ['3M' => 3, '6M' => 6, '1A' => 12][$periodoRapido];
+                $mesInicial = $hoje->modify('first day of this month')->modify('-' . $meses . ' months');
+                // Limita o dia ao último dia do mês para evitar transbordamento em fevereiro.
+                $diaInicial = min((int) $hoje->format('d'), (int) $mesInicial->format('t'));
+                $inicio = $mesInicial->setDate(
+                    (int) $mesInicial->format('Y'),
+                    (int) $mesInicial->format('m'),
+                    $diaInicial
+                )->modify('+1 day')->format('Y-m-d');
+            }
+        }
         if (!dataValida($inicio) || !dataValida($fim) || $inicio > $fim) {
             throw new InvalidArgumentException('Informe datas válidas e confira se a data inicial não é posterior à data final.');
         }
 
         $inicioPeriodo = new DateTimeImmutable($inicio . ' 00:00:00');
         $fimPeriodoExclusivo = (new DateTimeImmutable($fim . ' 00:00:00'))->modify('+1 day');
+        $mostrarGraficoDisponibilidadeMensal = $inicioPeriodo->diff($fimPeriodoExclusivo)->days >= 30;
         $agora = new DateTimeImmutable('now');
         $inicioPeriodoTimestamp = $inicioPeriodo->getTimestamp();
         $fimPeriodoTimestamp = min($fimPeriodoExclusivo->getTimestamp(), $agora->getTimestamp());
@@ -381,6 +408,27 @@ if ($pesquisado) {
                 }
 
                 $duracaoPeriodo = $fimPeriodoTimestamp - $inicioPeriodoTimestamp;
+                $disponibilidadeMensal = [];
+                if ($mostrarGraficoDisponibilidadeMensal) {
+                    $mesAtual = $inicioPeriodo->modify('first day of this month')->setTime(0, 0);
+                    while ($mesAtual->getTimestamp() < $fimPeriodoTimestamp) {
+                        $proximoMes = $mesAtual->modify('first day of next month')->setTime(0, 0);
+                        $inicioMesTimestamp = max($inicioPeriodoTimestamp, $mesAtual->getTimestamp());
+                        $fimMesTimestamp = min($fimPeriodoTimestamp, $proximoMes->getTimestamp());
+                        if ($fimMesTimestamp > $inicioMesTimestamp) {
+                            $chaveMes = $mesAtual->format('Y-m');
+                            $disponibilidadeMensal[$chaveMes] = [
+                                'rotulo' => $mesAtual->format('m/y'),
+                                'inicio' => $inicioMesTimestamp,
+                                'fim' => $fimMesTimestamp,
+                                'duracao_monitorada' => 0,
+                                'tempo_indisponivel' => 0
+                            ];
+                        }
+                        $mesAtual = $proximoMes;
+                    }
+                }
+
                 foreach ($hosts as $dadosHost) {
                     $disponibilidade = null;
                     $tempoOnline = null;
@@ -404,6 +452,23 @@ if ($pesquisado) {
                             }
                         }
 
+                        if ($mostrarGraficoDisponibilidadeMensal) {
+                            foreach ($disponibilidadeMensal as &$dadosMes) {
+                                $dadosMes['duracao_monitorada'] += $dadosMes['fim'] - $dadosMes['inicio'];
+                                foreach ($intervalosUnidos as $intervalo) {
+                                    if ($intervalo[0] >= $dadosMes['fim']) {
+                                        break;
+                                    }
+                                    $inicioIndisponivel = max($intervalo[0], $dadosMes['inicio']);
+                                    $fimIndisponivel = min($intervalo[1], $dadosMes['fim']);
+                                    if ($fimIndisponivel > $inicioIndisponivel) {
+                                        $dadosMes['tempo_indisponivel'] += $fimIndisponivel - $inicioIndisponivel;
+                                    }
+                                }
+                            }
+                            unset($dadosMes);
+                        }
+
                         $tempoIndisponivel = 0;
                         foreach ($intervalosUnidos as $intervalo) {
                             $tempoIndisponivel += $intervalo[1] - $intervalo[0];
@@ -420,6 +485,18 @@ if ($pesquisado) {
                         'quantidade_triggers' => count($dadosHost['triggers']),
                         'historico_incompleto' => $dadosHost['historico_incompleto']
                     ];
+                }
+
+                if ($mostrarGraficoDisponibilidadeMensal) {
+                    foreach ($disponibilidadeMensal as $dadosMes) {
+                        if ($dadosMes['duracao_monitorada'] === 0) {
+                            continue;
+                        }
+                        $dadosGraficoDisponibilidadeMensal['rotulos'][] = $dadosMes['rotulo'];
+                        $dadosGraficoDisponibilidadeMensal['disponibilidades'][] =
+                            (($dadosMes['duracao_monitorada'] - $dadosMes['tempo_indisponivel'])
+                                / $dadosMes['duracao_monitorada']) * 100;
+                    }
                 }
             }
         } finally {
@@ -468,6 +545,12 @@ $quantidadeLinksAbaixo99 = count(array_filter($linhasComDisponibilidade, static 
 $percentualLinksAbaixo99 = $quantidadeLinksCalculaveis > 0
     ? number_format(($quantidadeLinksAbaixo99 / $quantidadeLinksCalculaveis) * 100, 2, ',', '.') . '%'
     : '—';
+$disponibilidadeGeral = $quantidadeLinksCalculaveis > 0
+    ? array_sum(array_column($linhasComDisponibilidade, 'disponibilidade')) / $quantidadeLinksCalculaveis
+    : null;
+$disponibilidadeGeralFormatada = $disponibilidadeGeral === null
+    ? '—'
+    : number_format($disponibilidadeGeral, 2, ',', '.') . '%';
 
 $linksParaGrafico = array_values(array_filter($linhasComDisponibilidade, static function ($linha) {
     return $linha['disponibilidade'] > 30 && $linha['disponibilidade'] < 96;
@@ -478,8 +561,10 @@ usort($linksParaGrafico, static function ($a, $b) {
 });
 $quantidadeLinksElegiveisGrafico = count($linksParaGrafico);
 $dadosGrafico = array_slice($linksParaGrafico, 0, 40);
-$carregarBibliotecaGraficos = $dadosGrafico !== [];
+$carregarBibliotecaGraficos = $dadosGrafico !== []
+    || ($mostrarGraficoDisponibilidadeMensal && $dadosGraficoDisponibilidadeMensal['rotulos'] !== []);
 
+$menuCompacto = true;
 require __DIR__ . '/../views/header.php';
 
 ?>
@@ -512,6 +597,17 @@ require __DIR__ . '/../views/header.php';
                         <input type="date" id="fim" name="fim" value="<?= escapar($fim) ?>" required>
                     </div>
                     <button type="submit" class="botao">Consultar disponibilidade</button>
+                    <?php foreach ($periodosRapidos as $valorPeriodo => $descricaoPeriodo): ?>
+                        <button
+                            type="submit"
+                            name="periodo_rapido"
+                            value="<?= escapar($valorPeriodo) ?>"
+                            class="botao<?= $periodoRapido === $valorPeriodo ? '' : ' secundario' ?>"
+                            title="Consultar últimos <?= escapar($descricaoPeriodo) ?> até hoje"
+                            aria-label="Consultar últimos <?= escapar($descricaoPeriodo) ?> até hoje"
+                            formnovalidate
+                        ><?= escapar($valorPeriodo) ?></button>
+                    <?php endforeach; ?>
                 </form>
             </section>
 
@@ -534,12 +630,17 @@ require __DIR__ . '/../views/header.php';
                                 <p class="zabbix-kpi__descricao">Hosts associados aos triggers consultados</p>
                             </article>
                             <article class="zabbix-kpi zabbix-kpi--abaixo">
-                                <h3>Links abaixo de 99%</h3>
+                                <h3>Quant. % de links abaixo 99%</h3>
                                 <p class="zabbix-kpi__valor"><?= escapar($percentualLinksAbaixo99) ?></p>
                                 <p class="zabbix-kpi__descricao">
                                     <?= escapar((string) $quantidadeLinksAbaixo99) ?> de
                                     <?= escapar((string) $quantidadeLinksCalculaveis) ?> links com disponibilidade calculada
                                 </p>
+                            </article>
+                            <article class="zabbix-kpi zabbix-kpi--geral">
+                                <h3>Disponibilidade geral</h3>
+                                <p class="zabbix-kpi__valor"><?= escapar($disponibilidadeGeralFormatada) ?></p>
+                                <p class="zabbix-kpi__descricao">Média dos hosts com histórico completo</p>
                             </article>
                             <article class="zabbix-kpi zabbix-kpi--meta">
                                 <h3>Meta de disponibilidade</h3>
@@ -554,6 +655,98 @@ require __DIR__ . '/../views/header.php';
                             </p>
                         <?php endif; ?>
                     </section>
+
+                    <?php if ($mostrarGraficoDisponibilidadeMensal): ?>
+                        <section class="painel">
+                            <h2>Disponibilidade geral mensal</h2>
+                            <p>A disponibilidade é calculada sobre os hosts com histórico completo. Meses parciais consideram apenas o intervalo selecionado.</p>
+                            <?php if ($dadosGraficoDisponibilidadeMensal['rotulos'] === []): ?>
+                                <p>Não há hosts com histórico completo para calcular a disponibilidade mensal no período.</p>
+                            <?php else: ?>
+                                <div class="zabbix-grafico-disponibilidade-mensal">
+                                    <canvas id="grafico-disponibilidade-mensal-zabbix" role="img" aria-label="Disponibilidade geral mensal dos hosts no período selecionado"></canvas>
+                                </div>
+                                <p id="erro-grafico-disponibilidade-mensal-zabbix" class="aviso erro" role="alert" hidden>Não foi possível carregar o gráfico mensal de disponibilidade.</p>
+                                <script>
+                                    (function () {
+                                        const canvas = document.getElementById('grafico-disponibilidade-mensal-zabbix');
+                                        const erroGrafico = document.getElementById('erro-grafico-disponibilidade-mensal-zabbix');
+                                        if (!canvas) {
+                                            return;
+                                        }
+
+                                        const dados = <?= json_encode(
+                                            $dadosGraficoDisponibilidadeMensal,
+                                            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE
+                                        ) ?>;
+                                        const fonteChart = window.glpiChartReady || Promise.resolve(window.Chart);
+                                        fonteChart.then(function (ChartBiblioteca) {
+                                            new ChartBiblioteca(canvas, {
+                                                type: 'line',
+                                                data: {
+                                                    labels: dados.rotulos,
+                                                    datasets: [{
+                                                        label: 'Disponibilidade geral',
+                                                        data: dados.disponibilidades,
+                                                        borderColor: '#2563eb',
+                                                        backgroundColor: function (contexto) {
+                                                            const area = contexto.chart.chartArea;
+                                                            if (!area) {
+                                                                return 'rgba(37, 99, 235, 0.2)';
+                                                            }
+                                                            const degrade = contexto.chart.ctx.createLinearGradient(0, area.bottom, 0, area.top);
+                                                            degrade.addColorStop(0, 'rgba(37, 99, 235, 0.02)');
+                                                            degrade.addColorStop(1, 'rgba(37, 99, 235, 0.35)');
+                                                            return degrade;
+                                                        },
+                                                        fill: true,
+                                                        tension: 0.35,
+                                                        pointRadius: 3,
+                                                        pointHoverRadius: 5
+                                                    }]
+                                                },
+                                                options: {
+                                                    responsive: true,
+                                                    maintainAspectRatio: false,
+                                                    interaction: {mode: 'index', intersect: false},
+                                                    plugins: {
+                                                        legend: {position: 'bottom'},
+                                                        tooltip: {
+                                                            callbacks: {
+                                                                label: function (contexto) {
+                                                                    return contexto.dataset.label + ': '
+                                                                        + Number(contexto.raw).toLocaleString('pt-BR', {
+                                                                            minimumFractionDigits: 2,
+                                                                            maximumFractionDigits: 2
+                                                                        }) + '%';
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    scales: {
+                                                        y: {
+                                                            min: 0,
+                                                            max: 100,
+                                                            title: {display: true, text: 'Disponibilidade (%)'},
+                                                            ticks: {
+                                                                callback: function (valor) {
+                                                                    return valor + '%';
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            });
+                                        }).catch(function () {
+                                            if (erroGrafico) {
+                                                erroGrafico.hidden = false;
+                                            }
+                                        });
+                                    })();
+                                </script>
+                            <?php endif; ?>
+                        </section>
+                    <?php endif; ?>
 
                     <section class="painel">
                         <h2>Até 40 links com disponibilidade abaixo de 96%</h2>

@@ -6,12 +6,13 @@ if (!isset($titulo)) {
 }
 
 ?>
-        <aside class="menu" id="menu">
+        <aside class="menu<?= !empty($menuCompacto) ? ' menu--compacto' : '' ?>" id="menu">
             <nav aria-label="Menu principal">
-                <a href="<?= escapar(endereco('views/dashselect.php')) ?>">Dash Select</a>
+                <a href="<?= escapar(endereco('views/dashusina.php')) ?>">Dashboard Usina</a>
                 <a href="<?= escapar(endereco('views/dashboard.php')) ?>">Dashboard</a>
                 <a href="<?= escapar(endereco('views/glpi_relatorio.php')) ?>">Dashboard GLPI</a>
                 <a href="<?= escapar(endereco('views/zabbix_disponibilidade.php')) ?>">Dash Zabbix</a>
+                <a href="<?= escapar(endereco('views/dash_planejamento.php')) ?>">Dash Planejamento</a>
 
                 <?php if (ehAdministrador() && podeEditar() && podeExcluir()): ?>
                     <a href="<?= escapar(endereco('views/usuarios/index_usuarios.php')) ?>">Usuários</a>

@@ -236,10 +236,11 @@ $dados = [
 
 $diasVisiveis = (new DateTimeImmutable($inicio))->diff($dataFinal)->days + 1;
 $links = [
-    ['Dash Select', 'views/dashselect.php', '▧'],
+    ['Dashboard Usina', 'views/dashusina.php', '▧'],
     ['Dashboard', 'views/dashboard.php', '▦'],
     ['Dashboard GLPI', 'views/glpi_relatorio.php', '◉'],
     ['Dash Zabbix', 'views/zabbix_disponibilidade.php', '◉'],
+    ['Dash Planejamento', 'views/dash_planejamento.php', '▧'],
     ['Usinas', 'views/usinas/index_usinas.php', '☀'],
     ['Técnicos', 'views/tecnicos/index_tecnicos.php', '♙'],
     ['Produção de Energia', 'views/producao/index_producao.php', 'ϟ'],
@@ -259,43 +260,33 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="theme-color" content="#f2f5f7">
-        <title>Dash Select - GERENE</title>
+        <title>Dashboard Usina - GERENE</title>
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
         <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
         <script defer src="<?= escapar(endereco('assets/js/dashdark.js')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/js/dashdark.js') ?>"></script>
     </head>
     <body class="tema-dashboard min-h-screen bg-[#f2f5f7] font-sans text-sm text-[#243746] antialiased [color-scheme:light]">
         <!-- Mantém a estrutura original do DashDark com tema claro. -->
-        <aside id="menu-dark" class="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-[#dce4e9] bg-[#214c63] px-4 py-7 lg:flex">
-            <button id="fechar-menu-dark" type="button" class="mb-5 self-end rounded-lg border border-white/30 px-3 py-2 text-xs text-white lg:hidden">Fechar menu</button>
-            <a href="<?= escapar(endereco('views/dashselect.php')) ?>" class="mb-10 flex items-center gap-3 px-3">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500 text-xl font-bold text-white">ϟ</span>
-                <span class="text-xl font-bold tracking-widest text-[#243746]">GERENE</span>
-            </a>
-            <p class="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">Workspace / energia</p>
-            <nav aria-label="Menu principal" class="space-y-1 overflow-y-auto">
+        <aside id="menu-dark" class="fixed inset-y-0 left-0 z-40 hidden w-[220px] flex-col bg-[#214c63] px-3 py-5 lg:flex">
+            <button id="fechar-menu-dark" type="button" class="mb-3 self-end rounded-lg border border-white/30 px-3 py-2 text-xs text-white lg:hidden">Fechar menu</button>
+            <nav aria-label="Menu principal" class="overflow-y-auto">
                 <?php foreach ($links as $link): ?>
                     <a
                         href="<?= escapar(endereco($link[1])) ?>"
-                        class="flex items-center gap-3 rounded-lg px-3 py-3 text-xs font-medium transition <?= $link[0] === 'Dash Select' ? 'bg-emerald-100 text-emerald-800' : 'text-white hover:bg-white/10 hover:text-white' ?>"
-                        <?= $link[0] === 'Dash Select' ? 'aria-current="page"' : '' ?>
+                        class="block px-3 py-[9px] text-sm text-white transition hover:bg-[#168a72] <?= $link[0] === 'Dashboard Usina' ? 'bg-[#168a72]' : '' ?>"
+                        <?= $link[0] === 'Dashboard Usina' ? 'aria-current="page"' : '' ?>
                     >
-                        <span class="w-5 text-center text-lg" aria-hidden="true"><?= $link[2] ?></span>
                         <?= escapar($link[0]) ?>
                     </a>
                 <?php endforeach; ?>
             </nav>
-            <div class="mt-auto border-t border-white/20 px-3 pt-6 text-xs text-white/70">
-                <p class="mb-2 flex items-center gap-2 text-white"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Gestão de usinas</p>
-                Fotovoltaicas & hidrelétricas
-            </div>
         </aside>
 
-        <div class="lg:ml-60">
+        <div class="lg:ml-[220px]">
             <header class="flex min-h-20 items-center justify-between gap-4 border-b border-[#dce4e9] px-5 lg:px-9">
                 <div class="flex items-center gap-3">
                     <button id="botao-menu-dark" type="button" class="rounded-lg border border-[#cbd5dd] px-3 py-2 lg:hidden" aria-controls="menu-dark" aria-expanded="false">Menu</button>
-                    <p class="text-xs text-[#607080]">Painéis <span class="mx-2">/</span> <span class="text-[#243746]">Dash Select</span></p>
+                    <p class="text-xs text-[#607080]">Painéis <span class="mx-2">/</span> <span class="text-[#243746]">Dashboard Usina</span></p>
                 </div>
                 <div class="flex items-center gap-4">
                     <span class="hidden text-xs text-[#607080] sm:block"><?= escapar($_SESSION['nome']) ?></span>
@@ -313,7 +304,7 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
                         <h1 class="text-2xl font-semibold tracking-tight text-[#243746] sm:text-3xl">Visão geral da usina</h1>
                         <p class="mt-2 text-xs text-[#607080]">Produção, equipe e despesas no mesmo período.</p>
                     </div>
-                    <span class="rounded-full border border-violet-200 bg-violet-50 px-4 py-2 text-xs text-violet-700">▧ Dash Select</span>
+                    <span class="rounded-full border border-violet-200 bg-violet-50 px-4 py-2 text-xs text-violet-700">▧ Dashboard Usina</span>
                 </div>
 
                 <?php if ($aviso !== ''): ?>
@@ -382,35 +373,37 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
 
                     <p id="falha-graficos" hidden class="mb-5 rounded-xl bg-amber-50 p-4 text-amber-800" role="alert">Não foi possível carregar os gráficos. A tabela de produção e os indicadores continuam disponíveis.</p>
 
-                    <section class="mb-6 rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
-                        <div class="flex flex-wrap items-start justify-between gap-4">
-                            <div>
-                                <h2 class="font-semibold text-[#243746]">Produção da usina</h2>
-                                <p class="mt-1 text-xs text-[#607080]">Energia gerada e produção estimada · mWh</p>
+                    <div class="mb-6 grid gap-6 lg:grid-cols-2">
+                        <section class="rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
+                            <div class="flex flex-wrap items-start justify-between gap-4">
+                                <div>
+                                    <h2 class="font-semibold text-[#243746]">Produção da usina</h2>
+                                    <p class="mt-1 text-xs text-[#607080]">Energia gerada e produção estimada · mWh</p>
+                                </div>
+                                <div class="flex flex-wrap gap-1 rounded-lg bg-white p-1" aria-label="Selecionar duração do período">
+                                    <?php foreach ([7 => '7D', 30 => '30D', 90 => '3M', 180 => '6M', 365 => '1A'] as $duracao => $rotulo): ?>
+                                        <button type="button" data-dias="<?= $duracao ?>" aria-pressed="false" class="rounded-md px-3 py-1.5 text-[11px] text-[#607080] hover:bg-[#e5ebef] aria-pressed:bg-violet-100 aria-pressed:text-violet-800"><?= $rotulo ?></button>
+                                    <?php endforeach; ?>
+                                </div>
                             </div>
-                            <div class="flex flex-wrap gap-1 rounded-lg bg-white p-1" aria-label="Selecionar duração do período">
-                                <?php foreach ([7 => '7D', 30 => '30D', 90 => '3M', 180 => '6M', 365 => '1A'] as $duracao => $rotulo): ?>
-                                    <button type="button" data-dias="<?= $duracao ?>" aria-pressed="false" class="rounded-md px-3 py-1.5 text-[11px] text-[#607080] hover:bg-[#e5ebef] aria-pressed:bg-violet-100 aria-pressed:text-violet-800"><?= $rotulo ?></button>
-                                <?php endforeach; ?>
+
+                            <div id="area-producao" tabindex="0" aria-label="Gráfico de produção. Use os botões de período ou as teclas mais e menos." class="relative mt-6 h-80 rounded-lg focus-visible:outline-2 focus-visible:outline-violet-400 sm:h-96">
+                                <canvas id="grafico-energia" role="img" aria-label="Produção de energia realizada e estimada da usina em mWh"></canvas>
                             </div>
-                        </div>
+                            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#dce4e9] pt-4 text-[11px] text-[#607080]">
+                                <p>Selecione 7D, 30D, 3M, 6M ou 1A para ajustar o período dos gráficos.</p>
+                                <span id="agrupamento"><?= $diasVisiveis > 62 ? 'Valores por mês' : 'Valores por dia' ?></span>
+                            </div>
+                        </section>
 
-                        <div id="area-producao" tabindex="0" aria-label="Gráfico de produção. Use os botões de período ou as teclas mais e menos." class="relative mt-6 h-80 rounded-lg focus-visible:outline-2 focus-visible:outline-violet-400 sm:h-96">
-                            <canvas id="grafico-energia" role="img" aria-label="Produção de energia realizada e estimada da usina em mWh"></canvas>
-                        </div>
-                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#dce4e9] pt-4 text-[11px] text-[#607080]">
-                            <p>Selecione 7D, 30D, 3M, 6M ou 1A para ajustar o período dos gráficos.</p>
-                            <span id="agrupamento"><?= $diasVisiveis > 62 ? 'Valores por mês' : 'Valores por dia' ?></span>
-                        </div>
-                    </section>
-
-                    <section class="mb-6 rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
-                        <h2 class="font-semibold text-[#243746]">Produção acumulada da usina</h2>
-                        <p class="mt-1 text-xs text-[#607080]">Acumulado desde 01/01 do ano da data inicial até a data final selecionada. Após o último mês produzido, a linha não é exibida · mWh</p>
-                        <div class="relative mt-5 h-80 sm:h-96">
-                            <canvas id="grafico-energia-acumulada" role="img" aria-label="Produção realizada e estimada acumulada da usina em mWh desde o início do ano"></canvas>
-                        </div>
-                    </section>
+                        <section class="rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
+                            <h2 class="font-semibold text-[#243746]">Produção acumulada da usina</h2>
+                            <p class="mt-1 text-xs text-[#607080]">Acumulado desde 01/01 do ano da data inicial até a data final selecionada. Após o último mês produzido, a linha não é exibida · mWh</p>
+                            <div class="relative mt-5 h-80 sm:h-96">
+                                <canvas id="grafico-energia-acumulada" role="img" aria-label="Produção realizada e estimada acumulada da usina em mWh desde o início do ano"></canvas>
+                            </div>
+                        </section>
+                    </div>
 
                     <section class="mb-6 rounded-xl border border-[#dce4e9] bg-white p-5 sm:p-6">
                         <h2 class="font-semibold text-[#243746]">Produção de todas as usinas</h2>
@@ -496,7 +489,7 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
                     <noscript><p class="mt-5 text-amber-800">Ative o JavaScript para os gráficos e os botões de período. Os filtros e a tabela funcionam sem JavaScript.</p></noscript>
                 <?php endif; ?>
 
-                <footer class="mt-8 flex justify-between text-[10px] text-[#607080]"><span>GERENE · Gestão de energia</span><span>Dash Select</span></footer>
+                <footer class="mt-8 flex justify-between text-[10px] text-[#607080]"><span>GERENE · Gestão de energia</span><span>Dashboard Usina</span></footer>
             </main>
         </div>
 

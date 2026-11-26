@@ -184,7 +184,7 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
         <!-- Layout independente: o dashboard clássico mantém os estilos anteriores. -->
         <aside id="menu-dark" class="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-white/5 bg-[#151722] px-4 py-7 lg:flex">
             <button id="fechar-menu-dark" type="button" class="mb-5 self-end rounded-lg border border-white/10 px-3 py-2 text-xs lg:hidden">Fechar menu</button>
-            <a href="<?= escapar(endereco('views/dashselect.php')) ?>" class="mb-10 flex items-center gap-3 px-3">
+            <a href="<?= escapar(endereco('views/dashusina.php')) ?>" class="mb-10 flex items-center gap-3 px-3">
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500 text-xl font-bold text-white">ϟ</span>
                 <span class="text-xl font-bold tracking-widest text-white">GERENE</span>
             </a>

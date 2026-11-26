@@ -83,7 +83,7 @@ $titulo = 'Usuários';
 require __DIR__ . '/../header.php';
 
 ?>
-            <section class="painel">
+            <section class="painel painel-listagem-compacta">
                 <label for="pesquisar">Pesquisar</label>
                 <input type="search" id="pesquisar" placeholder="Digite para filtrar os registros">
 

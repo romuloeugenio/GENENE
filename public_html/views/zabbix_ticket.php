@@ -237,6 +237,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$menuCompacto = true;
 require __DIR__ . '/../views/header.php';
 
 ?>

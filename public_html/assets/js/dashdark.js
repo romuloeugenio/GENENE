@@ -603,9 +603,9 @@ function configuracaoDistribuicaoDespesasDark(agrupado) {
 }
 
 /**
- * Atualiza o total e os valores por categoria do painel de despesas do Dash Select.
+ * Atualiza o total e os valores por categoria do painel de despesas do Dashboard Usina.
  * @param {Object} agrupado Resultado de agruparDark() para o período visível.
- * @returns {void} Atualiza somente quando o painel do Dash Select está presente.
+ * @returns {void} Atualiza somente quando o painel do Dashboard Usina está presente.
  */
 function atualizarResumoDespesasCategoriasDark(agrupado) {
     const total = document.getElementById('total-categorias-despesas');

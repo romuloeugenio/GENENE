@@ -107,7 +107,7 @@ function entrar($email, $senha)
     ]);
 
     conferir($resposta['status'] === 303, 'Login de ' . $email);
-    conferir(strpos($resposta['cabecalho'], 'views/dashselect.php') !== false, 'Dash Select é a página de entrada');
+    conferir(strpos($resposta['cabecalho'], 'views/dashusina.php') !== false, 'Dashboard Usina é a página de entrada');
 
     return tokenDaPagina(requisitar('views/dashboard.php'));
 }
@@ -305,7 +305,7 @@ try {
             $listaUsuarios = requisitar('views/usuarios/index_usuarios.php');
             conferir(strpos($listaUsuarios['corpo'], '5 - Técnico') !== false, 'Listagem identifica o nível de usuário');
             $token = entrar('consulta@example.com', 'SenhaTeste123');
-            foreach (['views/dashboard.php', 'views/dashdark.php', 'views/dashselect.php'] as $paginaMenu) {
+            foreach (['views/dashboard.php', 'views/dashdark.php', 'views/dashusina.php'] as $paginaMenu) {
                 conferir(
                     strpos(requisitar($paginaMenu)['corpo'], 'views/usuarios/index_usuarios.php') === false,
                     'Nível 5 não vê Usuários no menu ' . basename($paginaMenu)
@@ -319,21 +319,21 @@ try {
         }
 
         if ($modulo === 'usinas') {
-            $respostaSelect = requisitar('views/dashselect.php?usina_id=1&inicio=2026-01-01&fim=2026-01-03');
+            $respostaSelect = requisitar('views/dashusina.php?usina_id=1&inicio=2026-01-01&fim=2026-01-03');
             $select = dadosDashDark($respostaSelect);
-            conferir($respostaSelect['status'] === 200 && $select['usinaId'] === 1, 'Dash Select carrega dados da usina selecionada');
+            conferir($respostaSelect['status'] === 200 && $select['usinaId'] === 1, 'Dashboard Usina carrega dados da usina selecionada');
             conferir(
                 strpos($respostaSelect['corpo'], 'class="tema-dashboard min-h-screen bg-[#f2f5f7]') !== false
                 && strpos($respostaSelect['corpo'], '[color-scheme:light]') !== false,
-                'Dash Select usa paleta e controles claros'
+                'Dashboard Usina usa paleta e controles claros'
             );
             conferir(
-                strpos($respostaSelect['corpo'], 'views/dashselect.php') !== false
+                strpos($respostaSelect['corpo'], 'views/dashusina.php') !== false
                 && substr_count($respostaSelect['corpo'], '<canvas') === 7
                 && strpos($respostaSelect['corpo'], 'id="grafico-categorias-despesas"') !== false
                 && strpos($respostaSelect['corpo'], '<aside id="menu-dark"') !== false
                 && strpos($respostaSelect['corpo'], '<main class="mx-auto max-w-[1700px]') !== false,
-                'Dash Select mantém o layout do DashDark com a paleta clara'
+                'Dashboard Usina mantém o layout do DashDark com a paleta clara'
             );
         }
 
@@ -565,18 +565,18 @@ try {
         && strpos($respostaDark['corpo'], 'font-medium text-slate-200') !== false,
         'Painel de categorias do DashDark exibe total, valores e estilo escuro'
     );
-    $selectCategorias = dadosDashDark(requisitar('views/dashselect.php?usina_id=1&inicio=2026-01-01&fim=2026-01-03'));
+    $selectCategorias = dadosDashDark(requisitar('views/dashusina.php?usina_id=1&inicio=2026-01-01&fim=2026-01-03'));
     $porDataSelect = array_column($selectCategorias['serie'], null, 'data');
     conferir(
         (float) array_sum(array_column($porDataSelect['2026-01-02']['despesasCategorias'], 'valor')) === 430.0
         && count($porDataSelect['2026-01-02']['despesasCategorias']) === 5,
-        'Dash Select carrega o total de todas as categorias de despesas por dia'
+        'Dashboard Usina carrega o total de todas as categorias de despesas por dia'
     );
-    $htmlCategorias = requisitar('views/dashselect.php?usina_id=1&inicio=2026-01-01&fim=2026-01-03')['corpo'];
+    $htmlCategorias = requisitar('views/dashusina.php?usina_id=1&inicio=2026-01-01&fim=2026-01-03')['corpo'];
     conferir(
         strpos($htmlCategorias, 'id="total-categorias-despesas">430,00</span>') !== false
         && strpos($htmlCategorias, '>R$ 200,00</span>') !== false,
-        'Dash Select apresenta total e valores agregados por categoria'
+        'Dashboard Usina apresenta total e valores agregados por categoria'
     );
     conferir($porData['2026-01-01']['energia'] === 0, 'Dia sem produção no DashDark');
     conferir(count($dark['producao']) === 1, 'Tabela de produção da usina selecionada');
@@ -616,18 +616,20 @@ try {
     conferir(requisitar('views/dashdark.php?usina_id=999')['status'] === 400, 'Usina inexistente rejeitada no DashDark');
     conferir(requisitar('views/dashdark.php?usina_id=1%20OR%201=1')['status'] === 400, 'ID malformado rejeitado no DashDark');
     conferir(strpos(requisitar('views/dashdark.php?inicio=2026-02-30')['corpo'], 'Período inválido') !== false, 'Datas inválidas no DashDark');
-    conferir(strpos(requisitar('index.php')['cabecalho'], 'views/dashselect.php') !== false, 'Sessão existente abre Dash Select');
+    conferir(strpos(requisitar('index.php')['cabecalho'], 'views/dashusina.php') !== false, 'Sessão existente abre Dashboard Usina');
     $menuDashboard = requisitar('views/dashboard.php')['corpo'];
     conferir(
         strpos($menuDashboard, 'views/dashdark.php') === false
-        && strpos($menuDashboard, 'views/dashselect.php') !== false,
-        'Sidebar clássico remove DashDark e oferece Dash Select'
+        && strpos($menuDashboard, 'views/dashusina.php') !== false
+        && strpos($menuDashboard, 'Dashboard Usina') !== false,
+        'Sidebar clássico remove DashDark e oferece Dashboard Usina'
     );
-    $menuDashSelect = requisitar('views/dashselect.php')['corpo'];
+    $menuDashSelect = requisitar('views/dashusina.php')['corpo'];
     conferir(
         strpos($menuDashSelect, 'views/dashdark.php') === false
-        && strpos($menuDashSelect, 'views/dashselect.php') !== false,
-        'Sidebar do Dash Select não oferece DashDark'
+        && strpos($menuDashSelect, 'views/dashusina.php') !== false
+        && strpos($menuDashSelect, 'Dashboard Usina') !== false,
+        'Sidebar do Dashboard Usina não oferece DashDark'
     );
     conferir(
         strpos(requisitar('views/dashdark.php')['corpo'], 'views/dashdark.php') === false,

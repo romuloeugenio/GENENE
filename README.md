@@ -32,7 +32,7 @@ Para consultar tickets da Auvo em um período, preencha `api_key` e `api_token` 
 
 Para gerar a página HTML dos chamados abertos de 01/08/2026 a 31/08/2026, com abertura, fechamento e horas corridas até o fechamento, execute `php chamados_glpi_agosto_2026.php --allow-http > chamados_agosto_2026.html` e abra esse arquivo no navegador. Chamados ainda abertos aparecem sem data de fechamento e sem duração.
 
-O teste `C:\xampp\php\php.exe tests/migracao_despesas.php` passou em 9 verificações de preservação de dados e chaves estrangeiras em um banco temporário. A suíte HTTP contém 175 verificações; as verificações do schema, migração, cadastro/edição do nível de usuário, visibilidade de menu e estado de configuração do relatório GLPI passaram, mas a execução atual foi interrompida ao testar a inclusão de horas extras. A sincronização de DashDark e Dash Select passou em 80 verificações JavaScript.
+O teste `C:\xampp\php\php.exe tests/migracao_despesas.php` passou em 9 verificações de preservação de dados e chaves estrangeiras em um banco temporário. A suíte HTTP contém 175 verificações; as verificações do schema, migração, cadastro/edição do nível de usuário, visibilidade de menu e estado de configuração do relatório GLPI passaram, mas a execução atual foi interrompida ao testar a inclusão de horas extras. A sincronização de DashDark e Dashboard Usina passou em 80 verificações JavaScript.
 
 Acesse **http://localhost/gerene/**.
 
@@ -59,13 +59,14 @@ O XAMPP encontrado nesta máquina usa PHP 8.0.30 e MariaDB 10.4.32. O código fu
 | `public_html/config.php` | Banco, nome da empresa, endereço `/gerene` e sessão. |
 | `public_html/db.php` | Função de conexão PDO. |
 | `public_html/biblioteca.php` | Funções comuns de sessão, permissões, validação e formatação. |
-| `public_html/index.php` | Login. Após autenticar, abre o Dash Select. |
+| `public_html/index.php` | Login. Após autenticar, abre o Dashboard Usina. |
 | `public_html/logout.php` | Encerra a sessão por POST. |
 | `public_html/views/usinas/index_usinas.php` | Consulta, tabela e exclusão de usinas. |
 | `public_html/views/usinas/usinas.php` | Recebe os campos, valida, inclui/edita e mostra o formulário. |
 | `public_html/views/usuarios/`, `tecnicos/`, `producao/`, `producao_estimada/`, `despesas/`, `horas_extras/`, `diarias/` | Mesmo padrão de páginas independentes. |
 | `public_html/views/dashboard.php` | Filtro de datas e consultas dos gráficos. |
 | `public_html/views/dashdark.php` | Novo dashboard escuro, seleção de usina e consultas da janela anual. |
+| `public_html/views/dashusina.php` | Dashboard Usina, página inicial clara com seleção de usina e consultas da janela anual. |
 | `public_html/assets/js/dashdark.js` | Agrupamento por dia/mês e sincronização dos três gráficos pelos botões de período. |
 | `public_html/views/header.php`, `sidebar.php`, `footer.php` | Partes comuns do HTML. |
 | `public_html/assets/css/custom.css` | Estilos indentados por seletor e propriedade. |
@@ -117,11 +118,11 @@ Os arquivos PHP alterados passaram na verificação de sintaxe do PHP do XAMPP. 
 
 Os cadastros usam o nome da pasta: o formulário é <pasta>.php e a listagem é index_<pasta>.php. Exemplo: horas_extras/horas_extras.php e horas_extras/index_horas_extras.php.
 
-## DashDark e Dash Select
+## DashDark e Dashboard Usina
 
-O Dash Select é a página inicial após o login. O DashDark permanece acessível diretamente em **http://localhost/gerene/views/dashdark.php**, mas não aparece nos sidebars. O Dash Select mantém o mesmo layout, filtros e gráficos do DashDark, alterando a paleta escura para clara.
+O Dashboard Usina (`public_html/views/dashusina.php`) é a página inicial após o login. O DashDark permanece acessível diretamente em **http://localhost/gerene/views/dashdark.php**, mas não aparece nos sidebars. O Dashboard Usina mantém o mesmo layout, filtros e gráficos do DashDark, alterando a paleta escura para clara.
 
-Os dois painéis mantêm a mesma composição Tailwind via CDN; DashDark usa tema escuro e Dash Select aplica tema claro. O gráfico principal usa [linha com preenchimento no Chart.js](https://www.chartjs.org/docs/latest/charts/line.html) para produção de energia em mWh. Logo abaixo, Produção Acumulada da Usina usa o mesmo estilo com a produção realizada e estimada acumuladas desde 01/01 do ano até a data final selecionada. O painel comparativo usa DIARIAS em barras no eixo esquerdo e HORAS EXTRAS, MATERIAIS (4), SERVIÇOS (5) e MAT/SERVIÇO (6) em linhas no eixo direito, todos em R$. O painel seguinte acumula essas cinco séries em linhas desde o início do período. Em ambos os temas, os painéis de despesas totais e da distribuição de despesas por categoria aparecem lado a lado; a distribuição lista os valores por categoria e apresenta o total do período em um card.
+Os dois painéis mantêm a mesma composição Tailwind via CDN; DashDark usa tema escuro e Dashboard Usina aplica tema claro. O gráfico principal usa [linha com preenchimento no Chart.js](https://www.chartjs.org/docs/latest/charts/line.html) para produção de energia em mWh. Logo abaixo, Produção Acumulada da Usina usa o mesmo estilo com a produção realizada e estimada acumuladas desde 01/01 do ano até a data final selecionada. O painel comparativo usa DIARIAS em barras no eixo esquerdo e HORAS EXTRAS, MATERIAIS (4), SERVIÇOS (5) e MAT/SERVIÇO (6) em linhas no eixo direito, todos em R$. O painel seguinte acumula essas cinco séries em linhas desde o início do período. Em ambos os temas, os painéis de despesas totais e da distribuição de despesas por categoria aparecem lado a lado; a distribuição lista os valores por categoria e apresenta o total do período em um card.
 
 1. Escolha as datas no formato **DD/MM/AAAA** e a usina no topo. O período inicial é de 01/01/2026 a 31/12/2026. Todas as usinas cadastradas estão disponíveis; a UEG (ID 2) é selecionada inicialmente, ou a primeira usina se a UEG não estiver cadastrada.
 2. Clique em **Aplicar período**. Alterar a usina também aplica o formulário automaticamente quando JavaScript está ativo.

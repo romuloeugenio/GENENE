@@ -1,4 +1,31 @@
 /* Estilos básicos e cores do sistema. */
+.planejamento-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.planejamento-card {
+    min-width: 0;
+    padding: 24px;
+    border-radius: 18px;
+    color: #fff;
+    box-shadow: 0 5px 16px rgba(15, 23, 42, 0.12);
+}
+
+.planejamento-card--azul { background: linear-gradient(135deg, #174ea6, #326dcc); }
+.planejamento-card--verde { background: linear-gradient(135deg, #0d652d, #188038); }
+.planejamento-card--roxo { background: linear-gradient(135deg, #59309b, #843fbb); }
+.planejamento-card h3 { color: #fff; margin: 0 0 12px; font-size: 18px; }
+.planejamento-card p { color: #fff; margin: 10px 0 0; }
+.planejamento-card .planejamento-card__valor { font-size: clamp(24px, 3vw, 36px); font-weight: 700; overflow-wrap: anywhere; }
+.planejamento-grafico { position: relative; height: 340px; width: 100%; margin-bottom: 16px; }
+
+@media (max-width: 900px) {
+    .planejamento-cards { grid-template-columns: 1fr; }
+    .planejamento-grafico { height: 280px; }
+}
+
 * {
     box-sizing: border-box;
 }
@@ -119,6 +146,13 @@ small {
     text-decoration: none;
 }
 
+.menu.menu--compacto a {
+    padding-top: 9px;
+    padding-bottom: 9px;
+    margin-bottom: 0;
+    border-radius: 0;
+}
+
 .menu a:hover,
 .menu a.ativo {
     background: #168a72;
@@ -223,12 +257,50 @@ small {
     overflow: auto;
 }
 
+.tabela-scroll--glpi {
+    max-height: 600px;
+}
+
 .painel-producao .tabela-scroll {
     max-height: 340px;
 }
 
 .painel-producao .linha-registro td {
     padding: 4.5px 10px;
+}
+
+.painel-producao-estimada .linha-registro td {
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+.painel-listagem-compacta .linha-registro td {
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+.painel-listagem-compacta .linha-registro:hover {
+    background-color: #f1f3f5;
+}
+
+.painel-listagem-compacta .linha-registro .acoes {
+    gap: 6px;
+}
+
+.painel-listagem-compacta .linha-registro .botao.pequeno {
+    padding: 3px 8px;
+}
+
+.painel-producao-estimada .linha-registro:hover {
+    background-color: #f1f3f5;
+}
+
+.painel-producao-estimada .linha-registro .acoes {
+    gap: 6px;
+}
+
+.painel-producao-estimada .linha-registro .botao.pequeno {
+    padding: 3px 8px;
 }
 
 table {
@@ -333,6 +405,10 @@ th {
     gap: 16px;
 }
 
+.filtro-periodo__campo {
+    width: 15rem;
+}
+
 .filtro-auvo .campo-data {
     width: 140px;
 }
@@ -399,7 +475,7 @@ th {
 
 .zabbix-painel-kpis {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-top: 20px;
 }
@@ -423,6 +499,11 @@ th {
     background: linear-gradient(135deg, #f0fdfa, #ffffff);
 }
 
+.zabbix-kpi--geral {
+    border-top-color: #2563eb;
+    background: linear-gradient(135deg, #eff6ff, #ffffff);
+}
+
 .zabbix-kpi h3 {
     margin: 0 0 10px;
     color: #64748b;
@@ -444,6 +525,13 @@ th {
 .zabbix-grafico-disponibilidade {
     position: relative;
     min-height: 360px;
+    width: 70%;
+    margin: 0 auto;
+}
+
+.zabbix-grafico-disponibilidade-mensal {
+    position: relative;
+    height: 360px;
     width: 70%;
     margin: 0 auto;
 }
@@ -505,6 +593,10 @@ summary {
     .grade-usinas {
         grid-template-columns: 1fr;
     }
+
+    .zabbix-painel-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 760px) {
@@ -538,6 +630,10 @@ summary {
     }
 
     .zabbix-grafico-disponibilidade {
+        width: 100%;
+    }
+
+    .zabbix-grafico-disponibilidade-mensal {
         width: 100%;
     }
 
