@@ -58,6 +58,7 @@ foreach ($registros as $registro) {
 }
 $titulo = 'Produção de Energia';
 
+$menuCompacto = true;
 require __DIR__ . '/../header.php';
 
 ?>

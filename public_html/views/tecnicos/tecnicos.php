@@ -90,6 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $titulo = 'Técnicos - ' . ($id > 0 ? 'Editar' : 'Incluir');
+$menuCompacto = true;
 require __DIR__ . '/../header.php';
 
 ?>

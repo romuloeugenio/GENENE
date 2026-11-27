@@ -49,6 +49,7 @@ $consulta = $pdo->query(
 );
 $registros = $consulta->fetchAll();
 $titulo = 'Produção Estimada';
+$menuCompacto = true;
 
 require __DIR__ . '/../header.php';
 

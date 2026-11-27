@@ -70,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $titulo = 'Categorias - ' . ($id > 0 ? 'Editar' : 'Incluir');
+$menuCompacto = true;
 require __DIR__ . '/../header.php';
 
 ?>

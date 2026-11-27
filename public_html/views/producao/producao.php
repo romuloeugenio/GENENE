@@ -85,6 +85,7 @@ $consulta = $pdo->query('SELECT id, nome FROM usinas ORDER BY nome');
 $usinas = $consulta->fetchAll();
 
 $titulo = 'Produção de Energia - ' . ($id > 0 ? 'Editar' : 'Incluir');
+$menuCompacto = true;
 require __DIR__ . '/../header.php';
 
 ?>

@@ -48,6 +48,7 @@ $consulta = $pdo->query(
 $registros = $consulta->fetchAll();
 $titulo = 'Despesas';
 
+$menuCompacto = true;
 require __DIR__ . '/../header.php';
 
 ?>

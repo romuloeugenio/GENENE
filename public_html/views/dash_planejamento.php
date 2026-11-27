@@ -36,10 +36,32 @@ require __DIR__ . '/header_planejamento.php';
     <section class="mb-6" aria-label="Indicadores de planejamento">
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <?php foreach ($dados['cards'] as $card): ?>
-                <article class="min-w-0 rounded-xl border border-[#dce4e9] border-t-4 bg-gradient-to-b to-white p-5 <?= escapar($classesCards[$card['cor']]) ?>">
+                <?php
+                    $percentualGauge = $card['percentual'] === null
+                        ? 0
+                        : max(0, min(100, (float) $card['percentual']));
+                    $quantidadeTracos = 40;
+                    $tracosAtivos = (int) round($percentualGauge / 100 * $quantidadeTracos);
+                ?>
+                <article class="min-w-0 rounded-xl border border-[#dce4e9] border-t-4 bg-gradient-to-b to-white p-5 pt-0 <?= escapar($classesCards[$card['cor']]) ?>">
                     <h3 class="text-xs text-[#64748B]"><?= escapar($card['titulo']) ?></h3>
-                    <p class="mt-2 text-[11px] text-[#64748B]"><?= escapar($dados['referencia']) ?></p>
-                    <p class="mt-4 break-words text-2xl font-semibold text-[#0F172A]"><?= escapar($card['texto'] ?? $formatarPercentual($card['percentual'])) ?></p>
+                    <div class="relative mx-auto mt-2 w-full max-w-[180px] text-center" aria-label="<?= escapar($card['titulo'] . ': ' . ($card['texto'] ?? $formatarPercentual($card['percentual'])) . ', ' . $dados['referencia']) ?>">
+                        <svg class="mx-auto block w-full" viewBox="0 0 160 125" aria-hidden="true">
+                            <?php for ($indiceTraco = 0; $indiceTraco < $quantidadeTracos; $indiceTraco++): ?>
+                                <?php
+                                    $anguloTraco = deg2rad(135 + ($indiceTraco / ($quantidadeTracos - 1)) * 270);
+                                    $xExterno = 80 + cos($anguloTraco) * 57;
+                                    $yExterno = 67 + sin($anguloTraco) * 57;
+                                    $xInterno = 80 + cos($anguloTraco) * 47;
+                                    $yInterno = 67 + sin($anguloTraco) * 47;
+                                    $corTraco = $indiceTraco < $tracosAtivos ? '#36bfae' : '#edf1f6';
+                                ?>
+                                <line x1="<?= escapar((string) $xExterno) ?>" y1="<?= escapar((string) $yExterno) ?>" x2="<?= escapar((string) $xInterno) ?>" y2="<?= escapar((string) $yInterno) ?>" stroke="<?= $corTraco ?>" stroke-width="3" stroke-linecap="round" />
+                            <?php endfor; ?>
+                        </svg>
+                        <p class="absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-base font-bold text-[#334155]"><?= escapar($card['texto'] ?? $formatarPercentual($card['percentual'])) ?></p>
+                        <p class="-mt-1 text-base font-bold text-[#334155]"><?= escapar($dados['referencia']) ?></p>
+                    </div>
                     <?php if ($card['meta'] !== null): ?>
                         <p class="mt-2 text-[11px] text-[#64748B]">Meta: <strong>100%</strong></p>
                     <?php endif; ?>
@@ -49,8 +71,8 @@ require __DIR__ . '/header_planejamento.php';
                 </article>
             <?php endforeach; ?>
             <?php $resumoAnual = $dados['resumo_anual']; ?>
-            <article class="min-w-0 rounded-xl border border-[#dce4e9] border-t-4 border-t-[#4285F4] bg-gradient-to-b from-[#EFF6FF] to-white p-5">
-                <h3 class="text-xs text-[#64748B]">Projetos previstos e entregas</h3>
+            <article class="min-w-0 rounded-xl border border-[#dce4e9] border-t-4 border-t-[#4285F4] bg-gradient-to-b from-[#EFF6FF] to-white p-5 pt-0">
+                <h3 class="text-xs text-[#64748B]">Projetos Previstos e Entregas</h3>
                 <p class="mt-2 text-[11px] text-[#64748B]">Acumulado de jan a dez/<?= escapar($hoje->format('Y')) ?> · Projetos e usinas</p>
                 <?php foreach ([['chave' => 'previstos', 'titulo' => 'Projetos previstos', 'cor' => '#4285F4'], ['chave' => 'entregues', 'titulo' => 'Todas as entregas', 'cor' => '#34A853']] as $indicador):
                     $total = $resumoAnual[$indicador['chave']];
@@ -79,7 +101,7 @@ require __DIR__ . '/header_planejamento.php';
                     <?php endif; ?>
                 </p>
             </article>
-            <article class="min-w-0 rounded-xl border border-[#dce4e9] border-t-4 border-t-[#EA580C] bg-gradient-to-b from-[#FFF7ED] to-white p-5">
+            <article class="min-w-0 rounded-xl border border-[#dce4e9] border-t-4 border-t-[#EA580C] bg-gradient-to-b from-[#FFF7ED] to-white p-5 pt-0">
                 <h3 class="text-xs text-[#64748B]">Em Andamento/Futuro</h3>
                 <p class="mt-2 text-[11px] text-[#64748B]">Jan a dez/<?= escapar($hoje->format('Y')) ?> · Projetos e usinas</p>
                 <p class="mt-4 text-2xl font-semibold text-[#0F172A]"><?= escapar(number_format($dados['em_andamento'], 0, ',', '.')) ?></p>

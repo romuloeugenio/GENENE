@@ -115,6 +115,7 @@ $consulta = $pdo->query('SELECT id, nome FROM tecnicos ORDER BY nome');
 $tecnicos = $consulta->fetchAll();
 
 $titulo = 'Despesas - ' . ($id > 0 ? 'Editar' : 'Incluir');
+$menuCompacto = true;
 require __DIR__ . '/../header.php';
 
 ?>

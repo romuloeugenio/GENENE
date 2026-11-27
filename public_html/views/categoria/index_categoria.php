@@ -36,10 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $consulta = $pdo->query('SELECT * FROM categoria ORDER BY descricao_categoria');
 $registros = $consulta->fetchAll();
 $titulo = 'Categorias';
+$menuCompacto = true;
 require __DIR__ . '/../header.php';
 
 ?>
-            <section class="painel">
+            <section class="painel painel-listagem-compacta">
                 <label for="pesquisar">Pesquisar</label>
                 <input type="search" id="pesquisar" placeholder="Descrição ou centro de custo">
 

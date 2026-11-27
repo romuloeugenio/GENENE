@@ -45,6 +45,7 @@ $consulta = $pdo->query(
 $registros = $consulta->fetchAll();
 $titulo = 'Usinas';
 
+$menuCompacto = true;
 require __DIR__ . '/../header.php';
 
 ?>

@@ -96,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $titulo = 'Usinas - ' . ($id > 0 ? 'Editar' : 'Incluir');
+$menuCompacto = true;
 require __DIR__ . '/../header.php';
 
 ?>

@@ -238,8 +238,8 @@ final class DadosPlanejamento
         $resultado['resumo_anual'] = $totaisAnuais;
         $resultado['cards'] = [];
         foreach ([
-            ['titulo' => 'Entrega de projetos', 'folha' => 2, 'cor' => 'azul', 'andamento' => null],
-            ['titulo' => 'entregas por usina', 'folha' => 4, 'cor' => 'verde', 'andamento' => '-']
+            ['titulo' => 'Entrega de Projetos', 'folha' => 2, 'cor' => 'azul', 'andamento' => null],
+            ['titulo' => 'Entregas por Usinas', 'folha' => 4, 'cor' => 'verde', 'andamento' => '-']
         ] as $card) {
             $atual = $resultado['folhas'][$card['folha']]['atual'];
             $emAndamento = $card['folha'] === 4 && ($atual['status'] ?? '') === 'EM ANDAMENTO';
