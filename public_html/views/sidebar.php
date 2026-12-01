@@ -12,6 +12,7 @@ if (!isset($titulo)) {
                 <a href="<?= escapar(endereco('views/dashboard.php')) ?>">Dashboard</a>
                 <a href="<?= escapar(endereco('views/glpi_relatorio.php')) ?>">Dashboard GLPI</a>
                 <a href="<?= escapar(endereco('views/zabbix_disponibilidade.php')) ?>">Dash Zabbix</a>
+                <a href="<?= escapar(endereco('views/dash_rede.php')) ?>">Dashboard Rede</a>
                 <a href="<?= escapar(endereco('views/dash_planejamento.php')) ?>">Dash Planejamento</a>
 
                 <?php if (ehAdministrador() && podeEditar() && podeExcluir()): ?>

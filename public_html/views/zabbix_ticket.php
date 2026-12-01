@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('A extensão cURL do PHP não está habilitada.');
         }
 
-        $arquivoConfiguracao = dirname(__DIR__, 2) . '/zabbix.json';
+        $arquivoConfiguracao = __DIR__ . '/zabbix.json';
         if (!is_file($arquivoConfiguracao)) {
             throw new RuntimeException('Arquivo zabbix.json não encontrado. Configure o usuário e a senha do Zabbix.');
         }
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $usuarioZabbix = trim($configuracaoCredenciais['username']);
         $senhaZabbix = $configuracaoCredenciais['password'];
 
-        $arquivoCredenciais = dirname(__DIR__, 2) . '/zabbix.credentials.php';
+        $arquivoCredenciais = __DIR__ . '/zabbix.credentials.php';
         if (!is_file($arquivoCredenciais)) {
             throw new RuntimeException('Arquivo zabbix.credentials.php não encontrado.');
         }

@@ -9,6 +9,8 @@ if (!ehAdministrador()) {
     exit('Apenas administradores podem consultar a disponibilidade dos hosts.');
 }
 
+$dashboardEmbed = lerCampo($_GET, 'embed') === '1' || lerCampo($_POST, 'embed') === '1';
+
 $titulo = 'Disponibilidade Zabbix';
 $inicio = '2026-11-01';
 $fim = '2026-11-19';
@@ -35,7 +37,29 @@ if ($pesquisado) {
 
     try {
         $periodoRapido = lerCampo($_POST, 'periodo_rapido', '');
-        if ($periodoRapido !== '') {
+        if ($dashboardEmbed) {
+            $inicioSelecionado = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $inicio);
+            $errosInicio = DateTimeImmutable::getLastErrors();
+            $fimSelecionado = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $fim);
+            $errosFim = DateTimeImmutable::getLastErrors();
+            if (
+                $inicioSelecionado === false
+                || $fimSelecionado === false
+                || ($errosInicio !== false && ($errosInicio['warning_count'] > 0 || $errosInicio['error_count'] > 0))
+                || ($errosFim !== false && ($errosFim['warning_count'] > 0 || $errosFim['error_count'] > 0))
+                || $inicioSelecionado->format('Y-m-d\TH:i') !== $inicio
+                || $fimSelecionado->format('Y-m-d\TH:i') !== $fim
+                || $inicioSelecionado > $fimSelecionado
+            ) {
+                throw new InvalidArgumentException('Informe datas e horários válidos e confira se o início não é posterior ao fim.');
+            }
+
+            $inicio = $inicioSelecionado->format('Y-m-d');
+            $fim = $fimSelecionado->format('Y-m-d');
+            $inicioPeriodo = $inicioSelecionado;
+            $fimPeriodoExclusivo = $fimSelecionado->add(new DateInterval('PT1M'));
+            $mostrarGraficoDisponibilidadeMensal = $inicioPeriodo->diff($fimPeriodoExclusivo)->days >= 30;
+        } elseif ($periodoRapido !== '') {
             if (!isset($periodosRapidos[$periodoRapido])) {
                 throw new InvalidArgumentException('Selecione um período rápido válido.');
             }
@@ -56,13 +80,15 @@ if ($pesquisado) {
                 )->modify('+1 day')->format('Y-m-d');
             }
         }
-        if (!dataValida($inicio) || !dataValida($fim) || $inicio > $fim) {
+        if (!$dashboardEmbed && (!dataValida($inicio) || !dataValida($fim) || $inicio > $fim)) {
             throw new InvalidArgumentException('Informe datas válidas e confira se a data inicial não é posterior à data final.');
         }
 
-        $inicioPeriodo = new DateTimeImmutable($inicio . ' 00:00:00');
-        $fimPeriodoExclusivo = (new DateTimeImmutable($fim . ' 00:00:00'))->modify('+1 day');
-        $mostrarGraficoDisponibilidadeMensal = $inicioPeriodo->diff($fimPeriodoExclusivo)->days >= 30;
+        if (!$dashboardEmbed) {
+            $inicioPeriodo = new DateTimeImmutable($inicio . ' 00:00:00');
+            $fimPeriodoExclusivo = (new DateTimeImmutable($fim . ' 00:00:00'))->modify('+1 day');
+            $mostrarGraficoDisponibilidadeMensal = $inicioPeriodo->diff($fimPeriodoExclusivo)->days >= 30;
+        }
         $agora = new DateTimeImmutable('now');
         $inicioPeriodoTimestamp = $inicioPeriodo->getTimestamp();
         $fimPeriodoTimestamp = min($fimPeriodoExclusivo->getTimestamp(), $agora->getTimestamp());
@@ -73,7 +99,7 @@ if ($pesquisado) {
         $fimPeriodoEfetivo = (new DateTimeImmutable('@' . $fimPeriodoTimestamp))
             ->setTimezone(new DateTimeZone(date_default_timezone_get()));
 
-        $arquivoConfiguracao = dirname(__DIR__, 2) . '/zabbix.json';
+        $arquivoConfiguracao = __DIR__ . '/zabbix.json';
         if (!is_file($arquivoConfiguracao)) {
             throw new RuntimeException('Arquivo zabbix.json não encontrado. Configure o usuário e a senha do Zabbix.');
         }
@@ -102,7 +128,7 @@ if ($pesquisado) {
 
         $usuarioZabbix = trim($configuracaoCredenciais['username']);
         $senhaZabbix = $configuracaoCredenciais['password'];
-        $arquivoCredenciais = dirname(__DIR__, 2) . '/zabbix.credentials.php';
+        $arquivoCredenciais = __DIR__ . '/zabbix.credentials.php';
         if (!is_file($arquivoCredenciais)) {
             throw new RuntimeException('Arquivo zabbix.credentials.php não encontrado.');
         }
@@ -560,7 +586,7 @@ usort($linksParaGrafico, static function ($a, $b) {
         ?: strnatcasecmp($a['host'], $b['host']);
 });
 $quantidadeLinksElegiveisGrafico = count($linksParaGrafico);
-$dadosGrafico = array_slice($linksParaGrafico, 0, 40);
+$dadosGrafico = array_slice($linksParaGrafico, 0, 30);
 $carregarBibliotecaGraficos = $dadosGrafico !== []
     || ($mostrarGraficoDisponibilidadeMensal && $dadosGraficoDisponibilidadeMensal['rotulos'] !== []);
 
@@ -568,7 +594,9 @@ $menuCompacto = true;
 require __DIR__ . '/../views/header.php';
 
 ?>
+            <?php if (!$dashboardEmbed || $erro !== '' || $aviso !== ''): ?>
             <section class="painel">
+                <?php if (!$dashboardEmbed): ?>
                 <details class="zabbix-observacao">
                     <summary class="botao secundario pequeno">Observação</summary>
                     <p>A disponibilidade é calculada a partir dos eventos de problema e recuperação do trigger <strong><?= escapar($nomeTriggerFiltro) ?></strong>. Quando mais de um trigger corresponde ao mesmo host, os intervalos de indisponibilidade são unidos para evitar dupla contagem.</p>
@@ -577,6 +605,7 @@ require __DIR__ . '/../views/header.php';
                         <div class="aviso" role="note">A URL configurada para o Zabbix usa HTTP sem criptografia. Use HTTPS sempre que possível.</div>
                     <?php endif; ?>
                 </details>
+                <?php endif; ?>
 
                 <?php if ($erro !== ''): ?>
                     <div class="aviso erro" role="alert"><?= escapar($erro) ?></div>
@@ -586,6 +615,7 @@ require __DIR__ . '/../views/header.php';
                     <div class="aviso" role="status"><?= escapar($aviso) ?></div>
                 <?php endif; ?>
 
+                <?php if (!$dashboardEmbed): ?>
                 <form method="post" class="filtro-periodo">
                     <input type="hidden" name="token" value="<?= escapar(obterToken()) ?>">
                     <div class="filtro-periodo__campo">
@@ -609,7 +639,9 @@ require __DIR__ . '/../views/header.php';
                         ><?= escapar($valorPeriodo) ?></button>
                     <?php endforeach; ?>
                 </form>
+                <?php endif; ?>
             </section>
+            <?php endif; ?>
 
             <?php if ($pesquisado && $erro === ''): ?>
                 <?php if ($quantidadeTriggersCorrespondentes === 0): ?>
@@ -749,13 +781,13 @@ require __DIR__ . '/../views/header.php';
                     <?php endif; ?>
 
                     <section class="painel">
-                        <h2>Até 40 links com disponibilidade abaixo de 96%</h2>
+                        <h2>Até 30 links com disponibilidade abaixo de 96%</h2>
                         <p>Exibidos em ordem da menor disponibilidade. Para este gráfico, links entre 0% e 30% são excluídos; essa exclusão não afeta os KPIs nem a tabela.</p>
                         <?php if ($dadosGrafico === []): ?>
                             <p>Nenhum link atende ao filtro do gráfico (acima de 30% e abaixo de 96%).</p>
                         <?php else: ?>
                             <div class="zabbix-grafico-disponibilidade">
-                                <canvas id="grafico-disponibilidade-zabbix" role="img" aria-label="Disponibilidade dos primeiros 40 links entre 30% e 96%"></canvas>
+                                <canvas id="grafico-disponibilidade-zabbix" role="img" aria-label="Disponibilidade dos primeiros 30 links entre 30% e 96%"></canvas>
                             </div>
                             <p id="erro-grafico-disponibilidade-zabbix" class="aviso erro" role="alert" hidden>Não foi possível carregar o gráfico. Consulte os valores na tabela abaixo.</p>
                         <?php endif; ?>
@@ -773,11 +805,13 @@ require __DIR__ . '/../views/header.php';
                             >Visualizar quantidade de eventos</button>
                             <p class="aviso zabbix-nota-periodo" role="note">
                                 <?php if ($fimPeriodoLimitadoAgora && $fimPeriodoEfetivo instanceof DateTimeImmutable): ?>
-                                    O período foi limitado ao momento da consulta: <?= escapar($fimPeriodoEfetivo->format('d/m/Y H:i:s')) ?>.
+                                    O período consultado foi limitado ao momento da consulta: <?= escapar($fimPeriodoEfetivo->format('d/m/Y H:i:s')) ?>.
+                                <?php elseif ($dashboardEmbed && isset($inicioPeriodo, $fimPeriodoEfetivo)): ?>
+                                    Período consultado: <?= escapar($inicioPeriodo->format('d/m/Y H:i')) ?> a <?= escapar($fimPeriodoEfetivo->format('d/m/Y H:i')) ?>.
                                 <?php else: ?>
                                     Período consultado: <?= escapar(formatarData($inicio)) ?> a <?= escapar(formatarData($fim)) ?>.
                                 <?php endif; ?>
-                                Links elegíveis para o gráfico: <?= escapar((string) $quantidadeLinksElegiveisGrafico) ?> (máximo de 40 exibidos).
+                                Links elegíveis para o gráfico: <?= escapar((string) $quantidadeLinksElegiveisGrafico) ?> (máximo de 30 exibidos).
                             </p>
                         </div>
                         <div class="acoes">
@@ -865,13 +899,15 @@ require __DIR__ . '/../views/header.php';
                                     $dadosGrafico
                                 )
                             ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
-                            const alturaGrafico = Math.max(360, dados.hosts.length * 28 + 80);
+                            const alturaRotulos = Math.max.apply(null, dados.hosts.map(function (host) {
+                                return host.length * 7 + 200;
+                            }));
+                            const alturaGraficoBase = Math.max(520, Math.min(760, alturaRotulos));
+                            const alturaGrafico = Math.round(alturaGraficoBase * 0.8);
                             canvas.parentElement.style.height = alturaGrafico + 'px';
 
                             const fonteChart = window.glpiChartReady || Promise.resolve(window.Chart);
                             fonteChart.then(function (ChartBiblioteca) {
-                                let gradienteLaranja = null;
-                                let areaGradienteLaranja = '';
                                 new ChartBiblioteca(canvas, {
                                     type: 'bar',
                                     data: {
@@ -880,33 +916,40 @@ require __DIR__ . '/../views/header.php';
                                             label: 'Disponibilidade',
                                             data: dados.disponibilidades,
                                             backgroundColor: function (contexto) {
-                                                const grafico = contexto.chart;
-                                                const area = grafico.chartArea;
-                                                if (!area) {
-                                                    return '#f97316';
-                                                }
-                                                const identificadorArea = [
-                                                    area.left,
-                                                    area.right,
-                                                    area.top,
-                                                    area.bottom
-                                                ].join(':');
-                                                if (identificadorArea !== areaGradienteLaranja) {
-                                                    gradienteLaranja = grafico.ctx.createLinearGradient(area.left, 0, area.right, 0);
-                                                    gradienteLaranja.addColorStop(0, '#fed7aa');
-                                                    gradienteLaranja.addColorStop(0.55, '#fb923c');
-                                                    gradienteLaranja.addColorStop(1, '#ea580c');
-                                                    areaGradienteLaranja = identificadorArea;
-                                                }
-                                                return gradienteLaranja;
+                                                return Number(contexto.raw) < 60 ? '#ff3333' : '#39ff14';
                                             },
-                                            borderColor: '#c2410c',
+                                            borderColor: function (contexto) {
+                                                return Number(contexto.raw) < 60 ? '#cc1f1f' : '#20c900';
+                                            },
                                             borderWidth: 1,
                                             borderRadius: 4
                                         }]
                                     },
+                                    plugins: [{
+                                        id: 'zabbix-labels-disponibilidade',
+                                        afterDatasetsDraw: function (grafico) {
+                                            const contexto = grafico.ctx;
+                                            const barras = grafico.getDatasetMeta(0).data;
+                                            contexto.save();
+                                            contexto.fillStyle = '#243746';
+                                            contexto.font = '10px Arial';
+                                            contexto.textAlign = 'center';
+                                            contexto.textBaseline = 'bottom';
+                                            barras.forEach(function (barra, indice) {
+                                                const valor = Number(grafico.data.datasets[0].data[indice]);
+                                                contexto.fillText(
+                                                    valor.toLocaleString('pt-BR', {
+                                                        minimumFractionDigits: 1,
+                                                        maximumFractionDigits: 1
+                                                    }) + '%',
+                                                    barra.x,
+                                                    barra.y - 5
+                                                );
+                                            });
+                                            contexto.restore();
+                                        }
+                                    }],
                                     options: {
-                                        indexAxis: 'y',
                                         responsive: true,
                                         maintainAspectRatio: false,
                                         plugins: {
@@ -914,7 +957,7 @@ require __DIR__ . '/../views/header.php';
                                             tooltip: {
                                                 callbacks: {
                                                     label: function (contexto) {
-                                                        return 'Disponibilidade: '
+                                                        return contexto.label + ': '
                                                             + Number(contexto.raw).toLocaleString('pt-BR', {
                                                                 minimumFractionDigits: 2,
                                                                 maximumFractionDigits: 2
@@ -925,17 +968,24 @@ require __DIR__ . '/../views/header.php';
                                         },
                                         scales: {
                                             x: {
+                                                ticks: {
+                                                    autoSkip: false,
+                                                    minRotation: 45,
+                                                    maxRotation: 45,
+                                                    align: 'start',
+                                                    font: { size: 9 }
+                                                }
+                                            },
+                                            y: {
                                                 min: 0,
                                                 max: 100,
                                                 title: { display: true, text: 'Disponibilidade (%)' },
                                                 ticks: {
+                                                    stepSize: 10,
                                                     callback: function (valor) {
                                                         return valor + '%';
                                                     }
                                                 }
-                                            },
-                                            y: {
-                                                ticks: { autoSkip: false }
                                             }
                                         }
                                     }

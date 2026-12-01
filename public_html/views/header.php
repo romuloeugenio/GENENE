@@ -47,7 +47,8 @@ if (!isset($titulo)) {
 
         <script defer src="<?= escapar(endereco('assets/js/main.js')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/js/main.js') ?>"></script>
     </head>
-    <body>
+    <body<?= !empty($dashboardEmbed) ? ' class="dashboard-embutido"' : '' ?>>
+        <?php if (empty($dashboardEmbed)): ?>
         <header class="barra-superior">
             <div>
                 <button type="button" id="alternar-menu" class="botao secundario" aria-controls="menu" aria-expanded="true">Menu</button>
@@ -64,9 +65,12 @@ if (!isset($titulo)) {
         </header>
 
         <?php require __DIR__ . '/sidebar.php'; ?>
+        <?php endif; ?>
 
-        <main class="conteudo">
-            <h1><?= escapar($titulo) ?></h1>
+        <main class="conteudo<?= !empty($dashboardEmbed) ? ' conteudo--incorporado' : '' ?><?= !empty($dashboardLayoutKpis) ? ' glpi-dashboard-kpis' : '' ?>">
+            <?php if (empty($dashboardEmbed)): ?>
+                <h1><?= escapar($titulo) ?></h1>
+            <?php endif; ?>
 
             <?php if (lerCampo($_GET, 'msg') === 'sucesso'): ?>
                 <div class="aviso sucesso" role="status">Operação realizada com sucesso.</div>

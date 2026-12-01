@@ -4,6 +4,9 @@ require_once __DIR__ . '/../biblioteca.php';
 
 exigirLogin();
 
+$dashboardEmbed = lerCampo($_GET, 'embed') === '1';
+$dashboardLayoutKpis = $dashboardEmbed && lerCampo($_GET, 'layout') === 'kpis';
+
 $LimiteParaMostrar = 0.16;
 $titulo = 'KPI DO GLPI';
 $carregarBibliotecaGraficos = true;
@@ -39,7 +42,7 @@ $periodosRapidos = [
     '1a' => ['rotulo' => '1A', 'intervalo' => 'P1Y']
 ];
 $periodoSelecionado = lerCampo($_GET, 'periodo');
-$dataInicialReparo = lerCampo($_GET, 'inicio', $fimPeriodoPadrao->sub(new DateInterval('P1Y'))->format('Y-m-d\TH:i'));
+$dataInicialReparo = lerCampo($_GET, 'inicio', $fimPeriodoPadrao->sub(new DateInterval('P3M'))->format('Y-m-d\TH:i'));
 $dataFinalReparo = lerCampo($_GET, 'fim', $agoraIso);
 if (isset($periodosRapidos[$periodoSelecionado])) {
     $dataFinalReparo = $agoraIso;
@@ -86,6 +89,9 @@ if ($inicioPeriodoReparo === null || $fimDataReparo === null || $inicioPeriodoRe
     $erroReparo = 'A data e hora final não podem ser posteriores ao momento atual.';
 } else {
     $fimPeriodoReparo = $fimDataReparo->add(new DateInterval('PT1M'));
+    if ($dashboardEmbed && $fimPeriodoReparo > $agora) {
+        $fimPeriodoReparo = $agora;
+    }
     $duracaoDiasReparo = (int) $inicioPeriodoReparo->diff($fimDataReparo)->days;
     $agrupamentoReparo = $duracaoDiasReparo <= 31 ? 'dia' : ($duracaoDiasReparo <= 93 ? 'semana' : 'mes');
 
@@ -101,7 +107,7 @@ if ($inicioPeriodoReparo === null || $fimDataReparo === null || $inicioPeriodoRe
     }
 }
 $erro = '';
-$arquivoCredenciais = dirname(__DIR__, 2) . '/glpi.credentials.php';
+$arquivoCredenciais = __DIR__ . '/glpi.credentials.php';
 $ehLista = static function (array $valores) {
     return $valores === [] || array_keys($valores) === range(0, count($valores) - 1);
 };
@@ -225,9 +231,8 @@ try {
         throw new RuntimeException('O GLPI não retornou um token OAuth válido.');
     }
 
-    $parametrosCategorias = http_build_query(['start' => 0, 'limit' => 1000]);
     $paginaCategorias = $executarRequisicao(
-        $apiUrl . '/v2.3/Dropdowns/ITILCategory?' . $parametrosCategorias,
+        $apiUrl . '/v2.3/Dropdowns/ITILCategory?' . http_build_query(['start' => 0, 'limit' => 1000]),
         'GET',
         [
             'Accept: application/json',
@@ -253,24 +258,26 @@ try {
         }
 
         $caminhoCategoria = preg_replace('/\s+/', ' ', trim($obterTextoCampo($categoria)));
+        $nomeEntidade = $obterTextoCampo($categoria['entity'] ?? $categoria['entities_id'] ?? '');
         if (
             !is_string($caminhoCategoria)
-            || strcasecmp($caminhoCategoria, 'clientes > offline') !== 0
+            || strcasecmp($caminhoCategoria, 'Clientes > Offline') !== 0
+            || strcasecmp($nomeEntidade, 'GoTech') !== 0
         ) {
             continue;
         }
 
         $idCategoria = filter_var($categoria['id'] ?? null, FILTER_VALIDATE_INT);
         if ($idCategoria === false || $idCategoria < 1) {
-            throw new RuntimeException('A categoria Clientes > Offline não possui um ID válido no GLPI.');
+            throw new RuntimeException('A categoria Clientes > Offline da entidade GoTech não possui um ID válido no GLPI.');
         }
         if ($categoriaAlvoId !== null && $categoriaAlvoId !== $idCategoria) {
-            throw new RuntimeException('Há mais de uma categoria com o caminho Clientes > Offline; não é possível determinar qual usar.');
+            throw new RuntimeException('Há mais de uma categoria Clientes > Offline na entidade GoTech; não é possível determinar qual usar.');
         }
         $categoriaAlvoId = $idCategoria;
     }
     if ($categoriaAlvoId === null) {
-        throw new RuntimeException('A categoria Clientes > Offline não foi encontrada no GLPI.');
+        throw new RuntimeException('A categoria Clientes > Offline da entidade GoTech não foi encontrada no GLPI. Provavelmente o Alysson criou mais categorias além da GoTech.');
     }
 
     $ehCategoriaRelatorio = static function (array $chamado) use ($categoriaAlvoId) {
@@ -611,6 +618,7 @@ $menuCompacto = true;
 require __DIR__ . '/../views/header.php';
 
 ?>
+            <?php if (!$dashboardEmbed): ?>
             <div id="glpi-loading-overlay" class="loading-overlay" role="status" aria-live="polite" hidden>
                 <div class="loading-overlay-conteudo">
                     <span class="loading-overlay-spinner" aria-hidden="true"></span>
@@ -642,8 +650,9 @@ require __DIR__ . '/../views/header.php';
                     <?php endforeach; ?>
                 </form>
             </section>
+            <?php endif; ?>
 
-            <section class="painel" aria-labelledby="titulo-grafico-indicadores">
+            <section class="painel<?= $dashboardLayoutKpis ? ' glpi-painel-indicadores' : '' ?>" aria-labelledby="titulo-grafico-indicadores">
                 <h2 id="titulo-grafico-indicadores">INDICADORES DE ATENDIMENTO E REPAROS</h2>
                 <p>SLA e MTFR são agrupados pelo mês de abertura; MTTR, pelo mês de conclusão. Valores em horas. Não são considerados Tickets abaixo de 10 minutos</p>
                 <?php if ($erro !== ''): ?>
@@ -733,7 +742,7 @@ require __DIR__ . '/../views/header.php';
                 <?php endif; ?>
             </section>
 
-            <section class="painel">
+            <section class="painel<?= $dashboardLayoutKpis ? ' glpi-painel-sla' : '' ?>">
                 <?php if ($erro !== ''): ?>
                     <div class="aviso erro" role="alert"><?= escapar($erro) ?></div>
                 <?php endif; ?>
@@ -823,8 +832,9 @@ require __DIR__ . '/../views/header.php';
                         });
                     </script>
                 <?php endif; ?>
+            </section>
 
-                <section aria-labelledby="titulo-mttr">
+            <section class="painel<?= $dashboardLayoutKpis ? ' glpi-painel-mttr' : '' ?>" aria-labelledby="titulo-mttr">
                     <h2 id="titulo-mttr">Tempo Médio de Reparo (MTTR)</h2>
                     <details>
                         <summary class="botao secundario">Como ler esse KPI</summary>
@@ -925,9 +935,8 @@ require __DIR__ . '/../views/header.php';
                         </script>
                         <?php endif; ?>
                     <?php endif; ?>
-                </section>
             </section>
-            <section class="painel" aria-labelledby="titulo-mtfr">
+            <section class="painel<?= $dashboardLayoutKpis ? ' glpi-painel-mtfr' : '' ?>" aria-labelledby="titulo-mtfr">
                 <h2 id="titulo-mtfr">Tempo Médio de Início de Tratativa (MTFR)</h2>
                 <details>
                     <summary class="botao secundario">Como ler esse KPI</summary>
@@ -1025,7 +1034,7 @@ require __DIR__ . '/../views/header.php';
                     </script>
                 <?php endif; ?>
             </section>
-            <section class="painel" aria-label="Quantidades de registros incluídos e excluídos">
+            <section class="painel<?= $dashboardLayoutKpis ? ' glpi-painel-registros' : '' ?>" aria-label="Quantidades de registros incluídos e excluídos">
                 <div class="acoes">
                     <button
                         type="button"

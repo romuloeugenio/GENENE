@@ -26,4 +26,15 @@ if (session_status() === PHP_SESSION_NONE) {
 header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
-header('X-Frame-Options: DENY');
+$paginaDashboardEmbutido = in_array(
+    basename($_SERVER['SCRIPT_NAME'] ?? ''),
+    ['glpi_relatorio.php', 'zabbix_disponibilidade.php'],
+    true
+) && (
+    ($_GET['embed'] ?? '') === '1'
+    || ($_POST['embed'] ?? '') === '1'
+);
+header('X-Frame-Options: ' . ($paginaDashboardEmbutido ? 'SAMEORIGIN' : 'DENY'));
+if ($paginaDashboardEmbutido) {
+    header("Content-Security-Policy: frame-ancestors 'self'");
+}

@@ -6,9 +6,12 @@
 .env.*
 !.env.example
 /glpi.credentials.php
+/public_html/views/glpi.credentials.php
 /auvo.credentials.php
 /auvo.tokens.json
 /zabbix.credentials.php
+/public_html/views/zabbix.credentials.php
 /zabbix.json
+/public_html/views/zabbix.json
 *.pem
 *.key

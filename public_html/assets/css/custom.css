@@ -38,6 +38,58 @@ body {
     font-size: 14px;
 }
 
+.dashboard-embutido {
+    background: transparent;
+}
+
+.dashboard-embutido .conteudo--incorporado {
+    margin: 0;
+    padding: 16px;
+}
+
+.dashboard-rede__iframe {
+    display: block;
+    width: 100%;
+    min-height: 160px;
+    margin: 0 0 8px;
+    border: 0;
+    background: transparent;
+}
+
+.glpi-dashboard-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+        "indicadores indicadores indicadores"
+        "sla mtfr mttr"
+        "registros registros registros";
+    align-items: start;
+    gap: 16px;
+}
+
+.glpi-dashboard-kpis > .painel {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.glpi-dashboard-kpis > .glpi-painel-indicadores { grid-area: indicadores; }
+.glpi-dashboard-kpis > .glpi-painel-sla { grid-area: sla; }
+.glpi-dashboard-kpis > .glpi-painel-mtfr { grid-area: mtfr; }
+.glpi-dashboard-kpis > .glpi-painel-mttr { grid-area: mttr; }
+.glpi-dashboard-kpis > .glpi-painel-registros { grid-area: registros; }
+
+@media (max-width: 560px) {
+    .glpi-dashboard-kpis {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "indicadores"
+            "sla"
+            "mtfr"
+            "mttr"
+            "registros";
+    }
+}
+
 h1 {
     margin: 0 0 24px;
     font-size: 26px;
@@ -524,14 +576,15 @@ th {
 
 .zabbix-grafico-disponibilidade {
     position: relative;
-    min-height: 360px;
-    width: 70%;
+    height: 416px;
+    min-height: 416px;
+    width: 100%;
     margin: 0 auto;
 }
 
 .zabbix-grafico-disponibilidade-mensal {
     position: relative;
-    height: 360px;
+    height: 270px;
     width: 70%;
     margin: 0 auto;
 }
