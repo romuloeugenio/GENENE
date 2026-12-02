@@ -235,23 +235,8 @@ $dados = [
 ];
 
 $diasVisiveis = (new DateTimeImmutable($inicio))->diff($dataFinal)->days + 1;
-$links = [
-    ['Dashboard Usina', 'views/dashusina.php', '▧'],
-    ['Dashboard', 'views/dashboard.php', '▦'],
-    ['Dashboard GLPI', 'views/glpi_relatorio.php', '◉'],
-    ['Dash Zabbix', 'views/zabbix_disponibilidade.php', '◉'],
-    ['Dash Planejamento', 'views/dash_planejamento.php', '▧'],
-    ['Usinas', 'views/usinas/index_usinas.php', '☀'],
-    ['Técnicos', 'views/tecnicos/index_tecnicos.php', '♙'],
-    ['Produção de Energia', 'views/producao/index_producao.php', 'ϟ'],
-    ['Produção Estimada', 'views/producao_estimada/index_producao_estimada.php', '◷'],
-    ['Despesas', 'views/despesas/index_despesas.php', '▤'],
-    ['Categorias', 'views/categoria/index_categoria.php', '▣']
-];
-
-if (ehAdministrador() && podeEditar() && podeExcluir()) {
-    $links[] = ['Usuários', 'views/usuarios/index_usuarios.php', '♙'];
-}
+$titulo = 'Dashboard Usina';
+$menuCompacto = true;
 
 ?>
 <!DOCTYPE html>
@@ -262,41 +247,29 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
         <meta name="theme-color" content="#f2f5f7">
         <title>Dashboard Usina - GERENE</title>
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <link rel="stylesheet" href="<?= escapar(endereco('assets/css/custom.css')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/css/custom.css') ?>">
         <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
         <script defer src="<?= escapar(endereco('assets/js/dashdark.js')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/js/dashdark.js') ?>"></script>
+        <script defer src="<?= escapar(endereco('assets/js/main.js')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/js/main.js') ?>"></script>
     </head>
     <body class="tema-dashboard min-h-screen bg-[#f2f5f7] font-sans text-sm text-[#243746] antialiased [color-scheme:light]">
-        <!-- Mantém a estrutura original do DashDark com tema claro. -->
-        <aside id="menu-dark" class="fixed inset-y-0 left-0 z-40 hidden w-[220px] flex-col bg-[#214c63] px-3 py-5 lg:flex">
-            <button id="fechar-menu-dark" type="button" class="mb-3 self-end rounded-lg border border-white/30 px-3 py-2 text-xs text-white lg:hidden">Fechar menu</button>
-            <nav aria-label="Menu principal" class="overflow-y-auto">
-                <?php foreach ($links as $link): ?>
-                    <a
-                        href="<?= escapar(endereco($link[1])) ?>"
-                        class="block px-3 py-[9px] text-sm text-white transition hover:bg-[#168a72] <?= $link[0] === 'Dashboard Usina' ? 'bg-[#168a72]' : '' ?>"
-                        <?= $link[0] === 'Dashboard Usina' ? 'aria-current="page"' : '' ?>
-                    >
-                        <?= escapar($link[0]) ?>
-                    </a>
-                <?php endforeach; ?>
-            </nav>
-        </aside>
-
-        <div class="lg:ml-[220px]">
-            <header class="flex min-h-20 items-center justify-between gap-4 border-b border-[#dce4e9] px-5 lg:px-9">
+        <header class="barra-superior">
                 <div class="flex items-center gap-3">
-                    <button id="botao-menu-dark" type="button" class="rounded-lg border border-[#cbd5dd] px-3 py-2 lg:hidden" aria-controls="menu-dark" aria-expanded="false">Menu</button>
-                    <p class="text-xs text-[#607080]">Painéis <span class="mx-2">/</span> <span class="text-[#243746]">Dashboard Usina</span></p>
+                    <button type="button" id="alternar-menu" class="botao secundario" aria-controls="menu" aria-expanded="true">Menu</button>
+                    <strong><?= escapar(NOME_EMPRESA) ?></strong>
                 </div>
                 <div class="flex items-center gap-4">
                     <span class="hidden text-xs text-[#607080] sm:block"><?= escapar($_SESSION['nome']) ?></span>
                     <form method="post" action="<?= escapar(endereco('logout.php')) ?>">
                         <input type="hidden" name="token" value="<?= escapar(obterToken()) ?>">
-                        <button type="submit" class="rounded-lg border border-[#cbd5dd] px-3 py-2 text-xs text-[#243746] hover:bg-[#e5ebef]">Sair ↗</button>
+                        <button type="submit" class="botao secundario">Sair</button>
                     </form>
                 </div>
             </header>
 
+        <?php require __DIR__ . '/sidebar.php'; ?>
+
+        <div class="pt-[70px] lg:ml-[220px]">
             <main class="mx-auto max-w-[1700px] px-5 py-8 lg:px-9">
                 <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
                     <div>

@@ -609,6 +609,54 @@ foreach ($rotulosGraficosMensais as $mes => $rotulo) {
         : null;
 }
 $quantidadeMttrSelecionada = count($ordensReparo);
+$somaSlaPeriodo = array_sum(array_column($relatorio, 'soma_horas'));
+$somaMtfrPeriodo = array_sum(array_column($resumoMtfr, 'soma_horas'));
+$somaMttrPeriodo = array_sum(array_column($ordensReparo, 'horas'));
+$mediaSlaPeriodo = $erro === '' && $quantidadeSlaSelecionada > 0
+    ? $somaSlaPeriodo / $quantidadeSlaSelecionada
+    : null;
+$mediaMtfrPeriodo = $erro === '' && $quantidadeMtfrSelecionada > 0
+    ? $somaMtfrPeriodo / $quantidadeMtfrSelecionada
+    : null;
+$mediaMttrPeriodo = $erro === '' && $erroReparo === '' && $quantidadeMttrSelecionada > 0
+    ? $somaMttrPeriodo / $quantidadeMttrSelecionada
+    : null;
+$obterMaiorMediaMensal = static function (array $medias) {
+    $mediasDisponiveis = array_filter($medias, static function ($media) {
+        return $media !== null;
+    });
+
+    return $mediasDisponiveis === [] ? null : max($mediasDisponiveis);
+};
+$mediasIndicadores = [
+    [
+        'chave' => 'sla',
+        'titulo' => 'Média SLA',
+        'media' => $mediaSlaPeriodo,
+        'quantidade' => $quantidadeSlaSelecionada,
+        'maior_media_mensal' => $obterMaiorMediaMensal($dadosGraficoIndicadores['sla']),
+        'cor' => '#2563eb',
+        'indisponivel' => $erro !== ''
+    ],
+    [
+        'chave' => 'mttr',
+        'titulo' => 'Média MTTR',
+        'media' => $mediaMttrPeriodo,
+        'quantidade' => $quantidadeMttrSelecionada,
+        'maior_media_mensal' => $obterMaiorMediaMensal($dadosGraficoIndicadores['mttr']),
+        'cor' => '#ea580c',
+        'indisponivel' => $erro !== '' || $erroReparo !== ''
+    ],
+    [
+        'chave' => 'mtfr',
+        'titulo' => 'Média MTFR',
+        'media' => $mediaMtfrPeriodo,
+        'quantidade' => $quantidadeMtfrSelecionada,
+        'maior_media_mensal' => $obterMaiorMediaMensal($dadosGraficoIndicadores['mtfr']),
+        'cor' => '#0d9488',
+        'indisponivel' => $erro !== ''
+    ]
+];
 
 $rotuloPeriodo = $inicioPeriodoReparo !== null
     ? $inicioPeriodoReparo->format('d/m/Y H:i') . ' a ' . $fimDataReparo->format('d/m/Y H:i')
@@ -651,6 +699,71 @@ require __DIR__ . '/../views/header.php';
                 </form>
             </section>
             <?php endif; ?>
+            <section class="painel glpi-medias-periodo" aria-label="Médias dos indicadores no período selecionado">
+                <p class="glpi-medias-periodo__nota">Médias ponderadas pelos registros válidos. O anel compara cada média à maior média mensal do período.</p>
+                <div class="glpi-medias-periodo__cards">
+                    <?php foreach ($mediasIndicadores as $indicador): ?>
+                        <?php
+                        $percentual = $indicador['media'] !== null
+                            && $indicador['maior_media_mensal'] !== null
+                            && $indicador['maior_media_mensal'] > 0
+                            ? min(100, $indicador['media'] / $indicador['maior_media_mensal'] * 100)
+                            : 0;
+                        ?>
+                        <?php
+                        $classeCor = [
+                            'sla' => 'zabbix-kpi--geral',
+                            'mttr' => 'zabbix-kpi--abaixo',
+                            'mtfr' => 'zabbix-kpi--meta'
+                        ][$indicador['chave']];
+                        ?>
+                        <article class="glpi-media-card glpi-media-card--<?= escapar($indicador['chave']) ?> zabbix-kpi <?= escapar($classeCor) ?>">
+                            <h3><?= escapar($indicador['titulo']) ?></h3>
+                            <div class="glpi-media-card__grafico">
+                                <canvas
+                                    class="glpi-media-card__anel"
+                                    data-percentual="<?= escapar((string) $percentual) ?>"
+                                    data-cor="<?= escapar($indicador['cor']) ?>"
+                                    role="img"
+                                    aria-label="<?= escapar($indicador['titulo']) ?>: <?= $indicador['media'] === null ? 'sem média disponível' : escapar(number_format($indicador['media'], 2, ',', '.') . ' horas') ?>"
+                                ></canvas>
+                                <span class="glpi-media-card__valor zabbix-kpi__valor" aria-hidden="true"><?= $indicador['media'] === null ? '—' : escapar(number_format($indicador['media'], 2, ',', '.')) ?><small>h</small></span>
+                            </div>
+                            <p class="zabbix-kpi__descricao"><?= $indicador['indisponivel'] ? 'Dados indisponíveis' : ($indicador['quantidade'] > 0 ? (int) $indicador['quantidade'] . ' registro(s) válido(s)' : 'Sem registros no período') ?></p>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+                <script>
+                    window.glpiChartReady.then(function () {
+                        document.querySelectorAll('.glpi-media-card__anel').forEach(function (canvas) {
+                            const percentual = Number(canvas.dataset.percentual);
+                            const cor = canvas.dataset.cor;
+                            new Chart(canvas, {
+                                type: 'doughnut',
+                                data: {
+                                    datasets: [{
+                                        data: [percentual, 100 - percentual],
+                                        backgroundColor: [cor, '#e8edf2'],
+                                        borderWidth: 0
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: true,
+                                    cutout: '78%',
+                                    rotation: -90,
+                                    plugins: {
+                                        legend: {display: false},
+                                        tooltip: {enabled: false}
+                                    }
+                                }
+                            });
+                        });
+                    }, function () {
+                        document.querySelector('.glpi-medias-periodo').insertAdjacentHTML('beforeend', '<div class="aviso erro" role="alert">Não foi possível carregar os gráficos das médias.</div>');
+                    });
+                </script>
+            </section>
 
             <section class="painel<?= $dashboardLayoutKpis ? ' glpi-painel-indicadores' : '' ?>" aria-labelledby="titulo-grafico-indicadores">
                 <h2 id="titulo-grafico-indicadores">INDICADORES DE ATENDIMENTO E REPAROS</h2>

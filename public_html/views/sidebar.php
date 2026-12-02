@@ -8,12 +8,28 @@ if (!isset($titulo)) {
 ?>
         <aside class="menu<?= !empty($menuCompacto) ? ' menu--compacto' : '' ?>" id="menu">
             <nav aria-label="Menu principal">
-                <a href="<?= escapar(endereco('views/dashusina.php')) ?>">Dashboard Usina</a>
-                <a href="<?= escapar(endereco('views/dashboard.php')) ?>">Dashboard</a>
-                <a href="<?= escapar(endereco('views/glpi_relatorio.php')) ?>">Dashboard GLPI</a>
-                <a href="<?= escapar(endereco('views/zabbix_disponibilidade.php')) ?>">Dash Zabbix</a>
-                <a href="<?= escapar(endereco('views/dash_rede.php')) ?>">Dashboard Rede</a>
-                <a href="<?= escapar(endereco('views/dash_planejamento.php')) ?>">Dash Planejamento</a>
+                <?php
+                $paginaMenu = basename($_SERVER['SCRIPT_NAME'] ?? '');
+                $dashboardSubmenuAberto = in_array($paginaMenu, [
+                    'dashusina.php',
+                    'dashboard.php',
+                    'dash_rede.php',
+                    'zabbix_disponibilidade.php',
+                    'glpi_relatorio.php',
+                    'dash_planejamento.php'
+                ], true);
+                ?>
+                <details class="menu-grupo-dashboard" <?= $dashboardSubmenuAberto ? 'open' : '' ?>>
+                    <summary class="<?= $dashboardSubmenuAberto ? 'ativo' : '' ?>">DASHBOARD</summary>
+                    <div class="menu-submenu-dashboard">
+                        <a href="<?= escapar(endereco('views/dashusina.php')) ?>">Dashboard por Usina</a>
+                        <a href="<?= escapar(endereco('views/dashboard.php')) ?>">Dashboard Todas Usinas</a>
+                        <a href="<?= escapar(endereco('views/dash_rede.php')) ?>">Dashboard da Rede</a>
+                        <a href="<?= escapar(endereco('views/zabbix_disponibilidade.php')) ?>">Dash Zabbix</a>
+                        <a href="<?= escapar(endereco('views/glpi_relatorio.php')) ?>">Dash GLPI</a>
+                        <a href="<?= escapar(endereco('views/dash_planejamento.php')) ?>">Dash Planejamento</a>
+                    </div>
+                </details>
 
                 <?php if (ehAdministrador() && podeEditar() && podeExcluir()): ?>
                     <a href="<?= escapar(endereco('views/usuarios/index_usuarios.php')) ?>">Usuários</a>

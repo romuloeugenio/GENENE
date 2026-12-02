@@ -60,6 +60,7 @@ body {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:
+        "medias medias medias"
         "indicadores indicadores indicadores"
         "sla mtfr mttr"
         "registros registros registros";
@@ -72,6 +73,7 @@ body {
     margin-bottom: 0;
 }
 
+.glpi-dashboard-kpis > .glpi-medias-periodo { grid-area: medias; }
 .glpi-dashboard-kpis > .glpi-painel-indicadores { grid-area: indicadores; }
 .glpi-dashboard-kpis > .glpi-painel-sla { grid-area: sla; }
 .glpi-dashboard-kpis > .glpi-painel-mtfr { grid-area: mtfr; }
@@ -82,6 +84,7 @@ body {
     .glpi-dashboard-kpis {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas:
+            "medias"
             "indicadores"
             "sla"
             "mtfr"
@@ -198,6 +201,45 @@ small {
     text-decoration: none;
 }
 
+.menu-grupo-dashboard {
+    margin-bottom: 6px;
+}
+
+.menu-grupo-dashboard > summary {
+    padding: 13px 12px;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    list-style: none;
+}
+
+.menu-grupo-dashboard > summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu-grupo-dashboard > summary::after {
+    content: "+";
+    float: right;
+}
+
+.menu-grupo-dashboard[open] > summary::after {
+    content: "−";
+}
+
+.menu-grupo-dashboard > summary:hover {
+    background: #168a72;
+}
+
+.menu-submenu-dashboard {
+    padding-left: 12px;
+}
+
+.menu-submenu-dashboard a {
+    padding: 9px 12px;
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
 .menu.menu--compacto a {
     padding-top: 9px;
     padding-bottom: 9px;
@@ -205,9 +247,21 @@ small {
     border-radius: 0;
 }
 
+.menu.menu--compacto .menu-grupo-dashboard > summary {
+    padding-top: 9px;
+    padding-bottom: 9px;
+    border-radius: 0;
+}
+
 .menu a:hover,
-.menu a.ativo {
+.menu a.ativo,
+.menu-grupo-dashboard > summary.ativo {
     background: #168a72;
+}
+
+.menu a:hover,
+.menu.menu--compacto .menu-grupo-dashboard > summary:hover {
+    border-radius: 5px;
 }
 
 .conteudo {
@@ -459,6 +513,77 @@ th {
 
 .filtro-periodo__campo {
     width: 15rem;
+}
+
+.glpi-medias-periodo__nota {
+    margin: 0 0 16px;
+    color: #607080;
+    font-size: 13px;
+}
+
+.glpi-medias-periodo__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.glpi-media-card {
+    min-width: 0;
+    text-align: center;
+}
+
+.glpi-media-card h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.glpi-media-card__grafico {
+    position: relative;
+    width: 144px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin: 0 auto;
+}
+
+.glpi-media-card__anel {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.glpi-media-card__valor {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 22px;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.glpi-media-card__valor small {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.glpi-media-card .zabbix-kpi__descricao {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    .glpi-medias-periodo__cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .glpi-medias-periodo__cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .filtro-auvo .campo-data {
