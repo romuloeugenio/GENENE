@@ -14,6 +14,7 @@ if (!isset($titulo)) {
         <title><?= escapar($titulo) ?> - <?= escapar(NOME_EMPRESA) ?></title>
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
         <link rel="stylesheet" href="<?= escapar(endereco('assets/css/custom.css')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/css/custom.css') ?>">
+        <link rel="stylesheet" href="<?= escapar(endereco('assets/css/paineis.css')) ?>?v=<?= substr(hash_file('sha256', __DIR__ . '/../assets/css/paineis.css'), 0, 12) ?>">
 
         <?php if (!empty($carregarBibliotecaGraficos)): ?>
             <script>

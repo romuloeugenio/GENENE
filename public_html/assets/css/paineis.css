@@ -1,0 +1,11 @@
+﻿/* Sombra suave para painéis e cartões da aplicação. */
+.painel,
+.planejamento-card,
+.glpi-media-card,
+.zabbix-kpi,
+section.rounded-xl.border,
+article.rounded-xl.border,
+details.rounded-xl.border,
+form.rounded-xl.border {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}

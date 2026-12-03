@@ -259,6 +259,7 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
         <meta name="theme-color" content="#10121b">
         <title>DashDark - GERENE</title>
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <link rel="stylesheet" href="<?= escapar(endereco('assets/css/paineis.css')) ?>?v=<?= substr(hash_file('sha256', __DIR__ . '/../assets/css/paineis.css'), 0, 12) ?>">
         <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
         <script defer src="<?= escapar(endereco('assets/js/dashdark.js')) ?>?v=<?= (int) filemtime(__DIR__ . '/../assets/js/dashdark.js') ?>"></script>
     </head>
