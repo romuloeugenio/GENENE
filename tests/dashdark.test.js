@@ -160,8 +160,8 @@ function executarTestesDashDark() {
             { nome: 'Sem produção', valores: {} }
         ],
         producao: [
-            { id: 2, data_producao: '2025-12-15', kwh_gerado: '10.00' },
-            { id: 1, data_producao: '2025-01-01', kwh_gerado: '10.00' }
+            { id: 2, data_producao: '2025-12-15', mwh_gerado: '10.00' },
+            { id: 1, data_producao: '2025-01-01', mwh_gerado: '10.00' }
         ]
     });
     iniciarDark();
@@ -174,13 +174,13 @@ function executarTestesDashDark() {
     const producao = graficosTeste[0].data.datasets;
     conferirDark(producao.length === 2, 'Gráfico de produção tem séries realizada e estimada');
     conferirDark(
-        producao[0].label === 'Produção (mWh)'
-        && graficosTeste[0].options.scales.y.title.text === 'mWh',
-        'Produção e eixo do gráfico usam unidade mWh'
+        producao[0].label === 'Produção (MWh)'
+        && graficosTeste[0].options.scales.y.title.text === 'MWh',
+        'Produção e eixo do gráfico usam unidade MWh'
     );
     conferirDark(
         producao[1].type === 'line'
-        && producao[1].label === 'Produção estimada (mWh)'
+        && producao[1].label === 'Produção estimada (MWh)'
         && producao[1].borderColor === '#f97316'
         && !producao[1].borderDash,
         'Estimativa exibida como linha laranja contínua'
@@ -278,9 +278,9 @@ function executarTestesDashDark() {
     conferirDark(graficosTeste[4].data.datasets[0].data.reduce((a, b) => a + b, 0) === 90, 'Despesas totais incluem todas as categorias no período');
     const despesasTotais = graficosTeste[4];
     conferirDark(despesasTotais.data.datasets.length === 2, 'Despesas totais inclui a série de produção de energia');
-    conferirDark(despesasTotais.data.datasets[1].label === 'Produção de energia (mWh)' && despesasTotais.data.datasets[1].type === 'line', 'Produção de energia aparece com o nome solicitado em linha');
-    conferirDark(despesasTotais.data.datasets[1].fill === 'origin' && despesasTotais.data.datasets[1].yAxisID === 'energia', 'Produção de energia usa área e eixo próprio em mWh');
-    conferirDark(despesasTotais.options.scales.energia.title.text === 'Produção de energia (mWh)', 'Eixo da produção identifica a unidade mWh');
+    conferirDark(despesasTotais.data.datasets[1].label === 'Produção de energia (MWh)' && despesasTotais.data.datasets[1].type === 'line', 'Produção de energia aparece com o nome solicitado em linha');
+    conferirDark(despesasTotais.data.datasets[1].fill === 'origin' && despesasTotais.data.datasets[1].yAxisID === 'energia', 'Produção de energia usa área e eixo próprio em MWh');
+    conferirDark(despesasTotais.options.scales.energia.title.text === 'Produção de energia (MWh)', 'Eixo da produção identifica a unidade MWh');
     const despesasComProducaoIntermitente = agruparDark(
         serie.map((dia, indice) => ({ ...dia, energia: indice < 100 ? 10 : 0 })),
         '2025-01-01',

@@ -30,7 +30,7 @@ if ($id > 0) {
 
     $usina_id = $registro['usina_id'];
     $data = $registro['data'];
-    $valor_despesa = $registro['valor_despesa'];
+    $valor_despesa = str_replace('.', ',', (string) $registro['valor_despesa']);
     $descricao = $registro['descricao'];
     $categoria = $registro['categoria'];
     $tecnico = $registro['tecnico'] ?? '';
@@ -43,9 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $usina_id = lerCampo($_POST, 'usina_id');
     $data = lerCampo($_POST, 'data');
     $valor_despesa = lerCampo($_POST, 'valor_despesa');
-    $valor_despesa_normalizado = preg_match('/^\d{1,10},\d{1,2}$/D', $valor_despesa) === 1
-        ? str_replace(',', '.', $valor_despesa)
-        : $valor_despesa;
+    $valor_despesa_normalizado = normalizarDecimalEntrada($valor_despesa);
     $descricao = lerCampo($_POST, 'descricao');
     $categoria = lerCampo($_POST, 'categoria');
     $tecnico = lerCampo($_POST, 'tecnico');

@@ -12,7 +12,7 @@ $erros = [];
 // Valores iniciais para um novo cadastro.
 $usina_id = '';
 $data_producao = date('Y-m-d');
-$kwh_gerado = '';
+$mwh_gerado = '';
 
 // Carrega os dados quando o usuário escolhe Editar.
 if ($id > 0) {
@@ -27,7 +27,7 @@ if ($id > 0) {
 
     $usina_id = $registro['usina_id'];
     $data_producao = $registro['data_producao'];
-    $kwh_gerado = $registro['kwh_gerado'];
+    $mwh_gerado = str_replace('.', ',', (string) $registro['mwh_gerado']);
 }
 
 // Recebe e valida os campos enviados pelo formulário.
@@ -36,7 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $usina_id = lerCampo($_POST, 'usina_id');
     $data_producao = lerCampo($_POST, 'data_producao');
-    $kwh_gerado = lerCampo($_POST, 'kwh_gerado');
+    $mwh_gerado = lerCampo($_POST, 'mwh_gerado');
+    $mwh_gerado_normalizado = normalizarDecimalEntrada($mwh_gerado);
 
     if (!vinculoExiste($pdo, 'usinas', $usina_id)) {
         $erros[] = 'Usina: selecione um cadastro existente.';
@@ -46,8 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erros[] = 'Data de produção: informe uma data válida.';
     }
 
-    if (!numeroValido($kwh_gerado)) {
-        $erros[] = 'Energia gerada (kWh): informe um número positivo ou zero, com até duas casas decimais.';
+    if (!preg_match('/^\d{1,9}(\.\d{1,5})?$/D', $mwh_gerado_normalizado)) {
+        $erros[] = 'Energia gerada (MWh): informe um número positivo ou zero, com até cinco casas decimais.';
     }
 
     // Só grava no banco se não houver erros de preenchimento.
@@ -56,16 +57,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($id > 0) {
                 $consulta = $pdo->prepare(
                     'UPDATE producao_energia
-                     SET usina_id = ?, data_producao = ?, kwh_gerado = ?
+                     SET usina_id = ?, data_producao = ?, mwh_gerado = ?
                      WHERE id = ?'
                 );
-                $consulta->execute([$usina_id, $data_producao, $kwh_gerado, $id]);
+                $consulta->execute([$usina_id, $data_producao, $mwh_gerado_normalizado, $id]);
             } else {
                 $consulta = $pdo->prepare(
-                    'INSERT INTO producao_energia (usina_id, data_producao, kwh_gerado)
+                    'INSERT INTO producao_energia (usina_id, data_producao, mwh_gerado)
                      VALUES (?, ?, ?)'
                 );
-                $consulta->execute([$usina_id, $data_producao, $kwh_gerado]);
+                $consulta->execute([$usina_id, $data_producao, $mwh_gerado_normalizado]);
             }
 
             redirecionar('views/producao/index_producao.php?msg=sucesso');
@@ -126,9 +127,9 @@ require __DIR__ . '/../header.php';
                         </div>
 
                         <div class="campo">
-                            <label for="kwh_gerado">Energia gerada (kWh)</label>
-                            <input type="number" id="kwh_gerado" name="kwh_gerado"
-                                   value="<?= escapar($kwh_gerado) ?>" min="0" max="9999999999.99" step="0.01" required>
+                            <label for="mwh_gerado">Energia gerada (MWh)</label>
+                            <input type="text" id="mwh_gerado" name="mwh_gerado" inputmode="decimal"
+                                   value="<?= escapar($mwh_gerado) ?>" placeholder="0,00000" required>
                         </div>
 
                     </div>

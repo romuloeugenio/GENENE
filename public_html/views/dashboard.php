@@ -59,7 +59,7 @@ $graficos = [];
 foreach ($usinas as $usina) {
     // As consultas são separadas para não multiplicar valores por JOIN.
     $consulta = $pdo->prepare(
-        "SELECT DATE_FORMAT(data_producao, '$formatoSql') AS periodo, SUM(kwh_gerado) AS total
+        "SELECT DATE_FORMAT(data_producao, '$formatoSql') AS periodo, SUM(mwh_gerado) AS total
          FROM producao_energia
          WHERE usina_id = ? AND data_producao BETWEEN ? AND ?
          GROUP BY periodo ORDER BY periodo"
@@ -170,7 +170,7 @@ foreach ($usinas as $usina) {
 // Compara todas as usinas, usando os mesmos períodos dos painéis individuais.
 $todasUsinas = $pdo->query('SELECT id, nome FROM usinas ORDER BY id')->fetchAll();
 $consulta = $pdo->prepare(
-    "SELECT usina_id, DATE_FORMAT(data_producao, '$formatoSql') AS periodo, SUM(kwh_gerado) AS total
+    "SELECT usina_id, DATE_FORMAT(data_producao, '$formatoSql') AS periodo, SUM(mwh_gerado) AS total
      FROM producao_energia
      WHERE data_producao BETWEEN ? AND ?
      GROUP BY usina_id, periodo"
@@ -224,9 +224,9 @@ require __DIR__ . '/header.php';
             <?php if ($todasUsinas): ?>
                 <section class="painel">
                     <h2>Produção de todas as usinas</h2>
-                    <p>Uma linha por usina · mWh · Período de <?= formatarData($inicio) ?> a <?= formatarData($fim) ?>. Clique na legenda para ocultar ou exibir uma usina.</p>
+                    <p>Uma linha por usina · MWh · Período de <?= formatarData($inicio) ?> a <?= formatarData($fim) ?>. Clique na legenda para ocultar ou exibir uma usina.</p>
                     <div class="grafico grafico-todas-usinas">
-                        <canvas id="producao-todas-usinas" role="img" aria-label="Comparação da produção de todas as usinas em linhas, em mWh"></canvas>
+                        <canvas id="producao-todas-usinas" role="img" aria-label="Comparação da produção de todas as usinas em linhas, em MWh"></canvas>
                     </div>
                 </section>
             <?php endif; ?>
@@ -249,14 +249,14 @@ require __DIR__ . '/header.php';
                                 <p><?= escapar($grafico['tipo']) ?></p>
                             </div>
                             <div class="resumo-energia" aria-label="Totais de produção no período">
-                                <p><span>Total Gerado:</span><strong id="total-gerado-<?= $grafico['id'] ?>"><?= formatarNumero($grafico['totalEnergia']) ?> mWh</strong></p>
-                                <p><span>Total Estimado:</span><strong id="total-estimado-<?= $grafico['id'] ?>"><?= formatarNumero($grafico['totalEstimada']) ?> mWh</strong></p>
+                                <p><span>Total Gerado:</span><strong id="total-gerado-<?= $grafico['id'] ?>"><?= formatarNumero($grafico['totalEnergia']) ?> MWh</strong></p>
+                                <p><span>Total Estimado:</span><strong id="total-estimado-<?= $grafico['id'] ?>"><?= formatarNumero($grafico['totalEstimada']) ?> MWh</strong></p>
                             </div>
                         </div>
 
                         <h3>Produção de energia</h3>
                         <div class="grafico">
-                            <canvas id="energia-<?= $grafico['id'] ?>" role="img" aria-label="Produção de energia realizada e estimada em mWh"></canvas>
+                            <canvas id="energia-<?= $grafico['id'] ?>" role="img" aria-label="Produção de energia realizada e estimada em MWh"></canvas>
                         </div>
 
                         <h3>Comparativo de despesas operacionais (R$)</h3>
@@ -276,7 +276,7 @@ require __DIR__ . '/header.php';
                                     <thead>
                                         <tr>
                                             <th>Período</th>
-                                            <th>Energia (mWh)</th>
+                                            <th>Energia (MWh)</th>
                                             <th>Horas extras (R$)</th>
                                             <th>Diárias (R$)</th>
                                             <th>MATERIAIS (R$)</th>

@@ -60,7 +60,7 @@ require __DIR__ . '/../header.php';
                                 <th>ID</th>
                                 <th>Nome</th>
                                 <th>Tipo</th>
-                                <th>Capacidade (kW)</th>
+                                <th>Capacidade (MW)</th>
                                 <th>Localização</th>
                                 <th>Status</th>
                                 <th>Ações</th>
@@ -72,7 +72,7 @@ require __DIR__ . '/../header.php';
                                     <td><?= escapar($registro['id']) ?></td>
                                     <td><?= escapar($registro['nome']) ?></td>
                                     <td><?= escapar($registro['tipo']) ?></td>
-                                    <td><?= escapar(formatarNumero($registro['capacidade_kw'])) ?></td>
+                                    <td><?= escapar(formatarNumero($registro['capacidade_mw'])) ?></td>
                                     <td><?= escapar($registro['localizacao']) ?></td>
                                     <td><?= escapar($registro['status']) ?></td>
                                     <td>

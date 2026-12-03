@@ -232,14 +232,14 @@ try {
         ],
         'usinas' => [
             'nome' => 'Usina <script>alert(1)</script>', 'tipo' => 'Fotovoltaica',
-            'capacidade_kw' => '100.50', 'localizacao' => 'São Paulo', 'status' => 'Ativa'
+            'capacidade_mw' => '100.50', 'localizacao' => 'São Paulo', 'status' => 'Ativa'
         ],
         'tecnicos' => [
             'nome' => 'Técnico teste', 'cpf' => '529.982.247-25',
             'especialidade' => 'Elétrica', 'telefone' => '11999999999'
         ],
         'producao' => [
-            'usina_id' => '1', 'data_producao' => '2026-01-02', 'kwh_gerado' => '120.50'
+            'usina_id' => '1', 'data_producao' => '2026-01-02', 'mwh_gerado' => '120.50'
         ],
         'categoria' => [
             'descricao_categoria' => 'Elétrica', 'Centro_de_custo' => '123'
@@ -442,7 +442,7 @@ try {
     conferir(requisitar('views/usinas/usinas.php?id=999')['status'] === 404, 'Registro inexistente');
 
     foreach (['-1', '1e9', '99999999999', '0.001'] as $numero) {
-        $campos = ['token' => $token, 'capacidade_kw' => $numero] + $cadastros['usinas'];
+        $campos = ['token' => $token, 'capacidade_mw' => $numero] + $cadastros['usinas'];
         conferir(requisitar('views/usinas/usinas.php', $campos)['status'] === 422, 'Rejeitar número: ' . $numero);
     }
 
@@ -482,17 +482,17 @@ try {
         (1, '2026-01-02', 50, 'Serviços categoria 5', 5, 1),
         (1, '2026-01-02', 60, 'Mat/serviço categoria 6', 6, 1)");
     for ($id = 2; $id <= 7; $id++) {
-        $pdo->exec("INSERT INTO usinas (nome, tipo, capacidade_kw, localizacao) VALUES ('Usina $id', 'Hidrelétrica', 100, 'Local')");
+        $pdo->exec("INSERT INTO usinas (nome, tipo, capacidade_mw, localizacao) VALUES ('Usina $id', 'Hidrelétrica', 100, 'Local')");
     }
     $pdo->exec("INSERT INTO producao_estimada_usina (id_usina, mes_estimado, producao) VALUES (1, '2026-01-01', 80.25), (2, '2026-01-01', 999.99), (5, '2026-01-30', 70.50), (6, '2026-02-28', 60.25), (7, '2026-03-30', 50.75)");
 
     $resposta = requisitar('views/dashboard.php?inicio=2026-01-01&fim=2026-01-03');
     $graficos = dadosGraficos($resposta);
     conferir(
-        strpos($resposta['corpo'], 'Energia (mWh)') !== false
-        && strpos($resposta['corpo'], 'em mWh') !== false
+        strpos($resposta['corpo'], 'Energia (MWh)') !== false
+        && strpos($resposta['corpo'], 'em MWh') !== false
         && strpos($resposta['corpo'], 'assets/js/main.js?v=') !== false,
-        'Dashboard apresenta unidade mWh e versão atualizada do JavaScript'
+        'Dashboard apresenta unidade MWh e versão atualizada do JavaScript'
     );
     conferir(
         count($graficos) === 7
@@ -505,9 +505,9 @@ try {
     conferir(
         strpos($resposta['corpo'], '<span>Total Gerado:</span>') !== false
         && strpos($resposta['corpo'], '<span>Total Estimado:</span>') !== false
-        && strpos($resposta['corpo'], 'id="total-gerado-1">120,50 mWh</strong>') !== false
-        && strpos($resposta['corpo'], 'id="total-estimado-1">80,25 mWh</strong>') !== false
-        && strpos($resposta['corpo'], 'id="total-estimado-5">70,50 mWh</strong>') !== false,
+        && strpos($resposta['corpo'], 'id="total-gerado-1">120,50 MWh</strong>') !== false
+        && strpos($resposta['corpo'], 'id="total-estimado-1">80,25 MWh</strong>') !== false
+        && strpos($resposta['corpo'], 'id="total-estimado-5">70,50 MWh</strong>') !== false,
         'Cards exibem totais gerado e estimado do período com os rótulos esperados'
     );
     conferir($graficos[0]['horas'] === [0, 80, 0], 'Horas extras usa valores da categoria em reais');
@@ -528,8 +528,8 @@ try {
     conferir($graficos[0]['estimada'] === [null, 80.25, null, null], 'Estimativas alinhadas aos meses do período mensal');
     conferir($graficos[5]['estimada'] === [null, null, 60.25, null], 'Estimativa de fevereiro alinhada mesmo registrada no dia 28');
     conferir(
-        strpos($resposta['corpo'], 'id="total-estimado-1">80,25 mWh</strong>') !== false
-        && strpos($resposta['corpo'], 'id="total-estimado-6">60,25 mWh</strong>') !== false,
+        strpos($resposta['corpo'], 'id="total-estimado-1">80,25 MWh</strong>') !== false
+        && strpos($resposta['corpo'], 'id="total-estimado-6">60,25 MWh</strong>') !== false,
         'Totais estimados não duplicam valores ao agrupar por mês'
     );
     $resposta = requisitar('views/dashboard.php?inicio=2026-02-30&fim=2026-01-01');
@@ -539,9 +539,9 @@ try {
     $respostaDark = requisitar('views/dashdark.php?usina_id=1&inicio=2026-01-01&fim=2026-01-03');
     $dark = dadosDashDark($respostaDark);
     conferir(
-        strpos($respostaDark['corpo'], 'Energia gerada (mWh)') !== false
-        && strpos($respostaDark['corpo'], 'em mWh') !== false,
-        'DashDark apresenta produção em mWh'
+        strpos($respostaDark['corpo'], 'Energia gerada (MWh)') !== false
+        && strpos($respostaDark['corpo'], 'em MWh') !== false,
+        'DashDark apresenta produção em MWh'
     );
     conferir($respostaDark['status'] === 200, 'DashDark disponível para consulta');
     conferir($dark['usinaId'] === 1 && count($dark['serie']) === 365, 'DashDark carrega a janela anual da usina selecionada');

@@ -12,7 +12,7 @@ $erros = [];
 // Valores iniciais para um novo cadastro.
 $nome = '';
 $tipo = '';
-$capacidade_kw = '';
+$capacidade_mw = '';
 $localizacao = '';
 $status = 'Ativa';
 
@@ -29,7 +29,7 @@ if ($id > 0) {
 
     $nome = $registro['nome'];
     $tipo = $registro['tipo'];
-    $capacidade_kw = $registro['capacidade_kw'];
+    $capacidade_mw = str_replace('.', ',', (string) $registro['capacidade_mw']);
     $localizacao = $registro['localizacao'];
     $status = $registro['status'];
 }
@@ -40,7 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $nome = lerCampo($_POST, 'nome');
     $tipo = lerCampo($_POST, 'tipo');
-    $capacidade_kw = lerCampo($_POST, 'capacidade_kw');
+    $capacidade_mw = lerCampo($_POST, 'capacidade_mw');
+    $capacidade_mw_normalizada = normalizarDecimalEntrada($capacidade_mw);
     $localizacao = lerCampo($_POST, 'localizacao');
     $status = lerCampo($_POST, 'status');
 
@@ -52,8 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erros[] = 'Tipo: selecione uma opção válida.';
     }
 
-    if (!numeroValido($capacidade_kw)) {
-        $erros[] = 'Capacidade (kW): informe um número positivo ou zero, com até duas casas decimais.';
+    if (!numeroValido($capacidade_mw_normalizada)) {
+        $erros[] = 'Capacidade (MW): informe um número positivo ou zero, com até duas casas decimais.';
     }
 
     if ($localizacao === '' || iconv_strlen($localizacao, 'UTF-8') > 255) {
@@ -70,16 +71,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($id > 0) {
                 $consulta = $pdo->prepare(
                     'UPDATE usinas
-                     SET nome = ?, tipo = ?, capacidade_kw = ?, localizacao = ?, status = ?
+                     SET nome = ?, tipo = ?, capacidade_mw = ?, localizacao = ?, status = ?
                      WHERE id = ?'
                 );
-                $consulta->execute([$nome, $tipo, $capacidade_kw, $localizacao, $status, $id]);
+                $consulta->execute([$nome, $tipo, $capacidade_mw_normalizada, $localizacao, $status, $id]);
             } else {
                 $consulta = $pdo->prepare(
-                    'INSERT INTO usinas (nome, tipo, capacidade_kw, localizacao, status)
+                    'INSERT INTO usinas (nome, tipo, capacidade_mw, localizacao, status)
                      VALUES (?, ?, ?, ?, ?)'
                 );
-                $consulta->execute([$nome, $tipo, $capacidade_kw, $localizacao, $status]);
+                $consulta->execute([$nome, $tipo, $capacidade_mw_normalizada, $localizacao, $status]);
             }
 
             redirecionar('views/usinas/index_usinas.php?msg=sucesso');
@@ -131,9 +132,9 @@ require __DIR__ . '/../header.php';
                         </div>
 
                         <div class="campo">
-                            <label for="capacidade_kw">Capacidade (kW)</label>
-                            <input type="number" id="capacidade_kw" name="capacidade_kw"
-                                   value="<?= escapar($capacidade_kw) ?>" min="0" max="9999999999.99" step="0.01" required>
+                            <label for="capacidade_mw">Capacidade (MW)</label>
+                            <input type="text" id="capacidade_mw" name="capacidade_mw" inputmode="decimal"
+                                   value="<?= escapar($capacidade_mw) ?>" placeholder="0,00" required>
                         </div>
 
                         <div class="campo">

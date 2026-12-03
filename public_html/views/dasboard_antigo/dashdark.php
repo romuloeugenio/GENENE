@@ -24,7 +24,7 @@ if ($inicio < $limiteInicial) {
     $aviso = 'O intervalo foi ajustado ao limite de um ano (365 dias).';
 }
 
-$consulta = $pdo->query('SELECT id, nome, tipo, capacidade_kw, status FROM usinas ORDER BY id');
+$consulta = $pdo->query('SELECT id, nome, tipo, capacidade_mw, status FROM usinas ORDER BY id');
 $usinas = $consulta->fetchAll();
 $idRecebido = lerCampo($_GET, 'usina_id', (string) ($usinas[0]['id'] ?? '0'));
 $usinaSelecionada = null;
@@ -52,7 +52,7 @@ if ($usinaSelecionada) {
 
     // Cada consulta soma apenas uma tabela para evitar duplicação de valores.
     $consulta = $pdo->prepare(
-        'SELECT data_producao, SUM(kwh_gerado) AS total
+        'SELECT data_producao, SUM(mwh_gerado) AS total
          FROM producao_energia
          WHERE usina_id = ? AND data_producao BETWEEN ? AND ?
          GROUP BY data_producao ORDER BY data_producao'
@@ -90,7 +90,7 @@ if ($usinaSelecionada) {
     $despesas = $consulta->fetchAll(PDO::FETCH_KEY_PAIR);
 
     $consulta = $pdo->prepare(
-        'SELECT id, data_producao, kwh_gerado
+        'SELECT id, data_producao, mwh_gerado
          FROM producao_energia
          WHERE usina_id = ? AND data_producao BETWEEN ? AND ?
          ORDER BY data_producao DESC, id DESC'
@@ -127,7 +127,7 @@ while ($cursor <= $dataFinal) {
 
 // Uma consulta traz a produção de todas as usinas, independentemente da seleção do topo.
 $consulta = $pdo->prepare(
-    'SELECT usina_id, data_producao, SUM(kwh_gerado) AS total
+    'SELECT usina_id, data_producao, SUM(mwh_gerado) AS total
      FROM producao_energia
      WHERE data_producao BETWEEN ? AND ?
      GROUP BY usina_id, data_producao'
@@ -190,6 +190,19 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
             </a>
             <p class="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace / energia</p>
             <nav aria-label="Menu principal" class="space-y-1 overflow-y-auto">
+                <details class="mb-1">
+                    <summary class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-xs font-medium text-slate-400 transition hover:bg-white/5 hover:text-white">DASHBOARD</summary>
+                    <div class="ml-4 border-l border-white/10 pl-2">
+                        <?php foreach ($dashboardLinks as $link): ?>
+                            <a
+                                href="<?= escapar(endereco($link[1])) ?>"
+                                class="flex items-center rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition hover:bg-white/5 hover:text-white"
+                            >
+                                <?= escapar($link[0]) ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                </details>
                 <?php foreach ($links as $link): ?>
                     <a
                         href="<?= escapar(endereco($link[1])) ?>"
@@ -275,7 +288,7 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
                     <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         <section class="rounded-xl border border-white/5 bg-[#191c29] p-5">
                             <p class="text-xs text-slate-400">Produção de energia <span class="float-right text-violet-400">ϟ</span></p>
-                            <p class="mt-4 text-2xl font-semibold text-white"><span id="total-energia"><?= formatarNumero($totais['energia']) ?></span> <span class="text-xs font-normal text-slate-500">kWh</span></p>
+                            <p class="mt-4 text-2xl font-semibold text-white"><span id="total-energia"><?= formatarNumero($totais['energia']) ?></span> <span class="text-xs font-normal text-slate-500">MWh</span></p>
                             <p class="mt-2 text-[11px] text-slate-500">Energia gerada no período</p>
                         </section>
                         <section class="rounded-xl border border-white/5 bg-[#191c29] p-5">
@@ -301,7 +314,7 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
                         <div class="flex flex-wrap items-start justify-between gap-4">
                             <div>
                                 <h2 class="font-semibold text-white">Produção da usina</h2>
-                                <p class="mt-1 text-xs text-slate-500">Energia gerada · kWh</p>
+                                <p class="mt-1 text-xs text-slate-500">Energia gerada · MWh</p>
                             </div>
                             <div class="flex flex-wrap gap-1 rounded-lg bg-[#121520] p-1" aria-label="Selecionar duração do período">
                                 <?php foreach ([7 => '7D', 30 => '30D', 90 => '3M', 180 => '6M', 365 => '1A'] as $duracao => $rotulo): ?>
@@ -311,7 +324,7 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
                         </div>
 
                         <div id="area-producao" tabindex="0" aria-label="Gráfico de produção. Use os botões de período ou as teclas mais e menos." class="relative mt-6 h-80 rounded-lg focus-visible:outline-2 focus-visible:outline-violet-400 sm:h-96">
-                            <canvas id="grafico-energia" role="img" aria-label="Produção de energia da usina em kWh"></canvas>
+                            <canvas id="grafico-energia" role="img" aria-label="Produção de energia da usina em MWh"></canvas>
                         </div>
                         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-4 text-[11px] text-slate-500">
                             <p>Selecione 7D, 30D, 3M, 6M ou 1A para ajustar o período dos gráficos.</p>
@@ -321,9 +334,9 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
 
                     <section class="mb-6 rounded-xl border border-white/5 bg-[#191c29] p-5 sm:p-6">
                         <h2 class="font-semibold text-white">Produção de todas as usinas</h2>
-                        <p class="mt-2 text-xs text-slate-400">Uma linha por usina · kWh · Mesmo período selecionado acima. Clique na legenda para ocultar ou exibir uma usina.</p>
+                        <p class="mt-2 text-xs text-slate-400">Uma linha por usina · MWh · Mesmo período selecionado acima. Clique na legenda para ocultar ou exibir uma usina.</p>
                         <div class="relative mt-5 h-80 sm:h-96">
-                            <canvas id="grafico-usinas" role="img" aria-label="Comparação da produção de energia de todas as usinas em linhas, em kWh"></canvas>
+                            <canvas id="grafico-usinas" role="img" aria-label="Comparação da produção de energia de todas as usinas em linhas, em MWh"></canvas>
                         </div>
                     </section>
 
@@ -348,7 +361,7 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
                         <div class="mt-5 max-h-[400px] overflow-auto">
                             <table class="w-full text-left text-xs">
                                 <thead class="sticky top-0 bg-[#222636] text-slate-400">
-                                    <tr><th class="px-4 py-3">Registro</th><th class="px-4 py-3">Data</th><th class="px-4 py-3 text-right">Energia gerada (kWh)</th></tr>
+                                    <tr><th class="px-4 py-3">Registro</th><th class="px-4 py-3">Data</th><th class="px-4 py-3 text-right">Energia gerada (MWh)</th></tr>
                                 </thead>
                                 <tbody id="tabela-producao">
                                     <?php $quantidade = 0; ?>
@@ -358,7 +371,7 @@ if (ehAdministrador() && podeEditar() && podeExcluir()) {
                                             <tr class="border-b border-white/5">
                                                 <td class="px-4 py-3 text-slate-500">#<?= (int) $registro['id'] ?></td>
                                                 <td class="px-4 py-3"><?= formatarData($registro['data_producao']) ?></td>
-                                                <td class="px-4 py-3 text-right"><?= formatarNumero($registro['kwh_gerado']) ?></td>
+                                                <td class="px-4 py-3 text-right"><?= formatarNumero($registro['mwh_gerado'], 5) ?></td>
                                             </tr>
                                         <?php endif; ?>
                                     <?php endforeach; ?>

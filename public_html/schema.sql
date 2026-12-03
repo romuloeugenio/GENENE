@@ -20,7 +20,7 @@ CREATE TABLE usinas (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(120) NOT NULL,
     tipo ENUM('Fotovoltaica', 'Hidrelétrica') NOT NULL,
-    capacidade_kw DECIMAL(12,2) UNSIGNED NOT NULL,
+    capacidade_mw DECIMAL(12,2) UNSIGNED NOT NULL,
     localizacao VARCHAR(255) NOT NULL,
     status ENUM('Ativa', 'Inativa', 'Manutenção') NOT NULL DEFAULT 'Ativa',
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -42,7 +42,7 @@ CREATE TABLE producao_energia (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     usina_id INT UNSIGNED NOT NULL,
     data_producao DATE NOT NULL,
-    kwh_gerado DECIMAL(12,2) UNSIGNED NOT NULL,
+    mwh_gerado DECIMAL(14,5) UNSIGNED NOT NULL,
     UNIQUE KEY uq_producao_usina_data (usina_id, data_producao),
     KEY idx_producao_data (data_producao),
     CONSTRAINT fk_producao_usina FOREIGN KEY (usina_id)

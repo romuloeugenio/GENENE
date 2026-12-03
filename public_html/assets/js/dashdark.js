@@ -174,8 +174,8 @@ function corGradeVerticalDashDark() {
  */
 function configuracaoDark(chave, agrupado) {
     const cores = { energia: '#a78bfa', comparativo: '#f4be70', despesas: '#60d8ae' };
-    const nomes = { energia: 'Produção (mWh)', comparativo: 'Diárias (R$)', despesas: 'Despesas totais (R$)' };
-    const unidades = { energia: 'mWh', comparativo: 'R$', despesas: 'R$' };
+    const nomes = { energia: 'Produção (MWh)', comparativo: 'Diárias (R$)', despesas: 'Despesas totais (R$)' };
+    const unidades = { energia: 'MWh', comparativo: 'R$', despesas: 'R$' };
     const principal = chave === 'energia';
 
     const configuracao = {
@@ -242,7 +242,7 @@ function configuracaoDark(chave, agrupado) {
             configuracao.data.datasets[0],
             {
                 type: 'line',
-                label: 'Produção de energia (mWh)',
+                label: 'Produção de energia (MWh)',
                 data: agrupado.energia.map((valor, indice) => (
                     indice <= ultimoIndiceComProducao ? valor : null
                 )),
@@ -268,7 +268,7 @@ function configuracaoDark(chave, agrupado) {
             ...eixoBase,
             position: 'right',
             grid: { drawOnChartArea: false },
-            title: { display: true, text: 'Produção de energia (mWh)', color: '#a78bfa' }
+            title: { display: true, text: 'Produção de energia (MWh)', color: '#a78bfa' }
         };
     }
 
@@ -374,7 +374,7 @@ function configuracaoDark(chave, agrupado) {
     if (chave === 'energia') {
         configuracao.data.datasets.push({
             type: 'line',
-            label: 'Produção estimada (mWh)',
+            label: 'Produção estimada (MWh)',
             data: agrupado.estimada,
             borderColor: '#f97316',
             backgroundColor: '#f97316',
@@ -400,7 +400,7 @@ function configuracaoDark(chave, agrupado) {
  * @param {Object} agrupado Resultado de agruparDark() para o período visível.
  * @param {string} inicio Ano inicial da acumulação no formato AAAA-MM-DD.
  * @param {string} fim Data final ISO usada na agregação.
- * @returns {Object} Configuração Chart.js com duas linhas acumuladas em mWh.
+ * @returns {Object} Configuração Chart.js com duas linhas acumuladas em MWh.
  */
 function configuracaoEnergiaAcumuladaDark(agrupado, inicio, fim) {
     const anoInicial = inicio.slice(0, 4) + '-01-01';
@@ -437,7 +437,7 @@ function configuracaoEnergiaAcumuladaDark(agrupado, inicio, fim) {
     modelo.data.datasets = [
         {
             type: 'line',
-            label: 'Produção acumulada (mWh)',
+            label: 'Produção acumulada (MWh)',
             data: somarOcultandoZerosFinais(acumulado.energia),
             borderColor: '#a78bfa',
             backgroundColor: 'rgba(167, 139, 250, 0.12)',
@@ -449,7 +449,7 @@ function configuracaoEnergiaAcumuladaDark(agrupado, inicio, fim) {
         },
         {
             type: 'line',
-            label: 'Produção estimada acumulada (mWh)',
+            label: 'Produção estimada acumulada (MWh)',
             data: somar(acumulado.estimada),
             borderColor: '#f97316',
             backgroundColor: '#f97316',
@@ -662,7 +662,7 @@ function atualizarTabelaDark() {
 
         const linha = document.createElement('tr');
         linha.className = 'border-b border-white/5';
-        const valores = ['#' + registro.id, dataTextoDark(registro.data_producao), Number(registro.kwh_gerado).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })];
+        const valores = ['#' + registro.id, dataTextoDark(registro.data_producao), Number(registro.mwh_gerado).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 5 })];
 
         for (let indice = 0; indice < valores.length; indice++) {
             const celula = document.createElement('td');
@@ -689,7 +689,7 @@ function atualizarTabelaDark() {
 /**
  * Monta linhas de produção de todas as usinas, preenchendo dias sem lançamento com zero.
  * @param {Object} agrupado Agrupamento da janela selecionada, com os rótulos do eixo horizontal.
- * @returns {Object} Configuração de linhas em mWh com uma cor e legenda por usina.
+ * @returns {Object} Configuração de linhas em MWh com uma cor e legenda por usina.
  */
 function configuracaoTodasUsinasDark(agrupado) {
     const configuracao = configuracaoDark('energia', agrupado);

@@ -223,6 +223,25 @@ function numeroValido($valor)
 }
 
 /**
+ * Converte decimal digitado no padrão brasileiro para o formato aceito pelo banco.
+ * Aceita vírgula decimal e separador de milhar por ponto.
+ */
+function normalizarDecimalEntrada($valor)
+{
+    $valor = trim((string) $valor);
+
+    if (preg_match('/^\d{1,3}(\.\d{3})+,\d+$/D', $valor)) {
+        return str_replace(',', '.', str_replace('.', '', $valor));
+    }
+
+    if (preg_match('/^\d+,\d+$/D', $valor)) {
+        return str_replace(',', '.', $valor);
+    }
+
+    return $valor;
+}
+
+/**
  * Confere os dois dígitos verificadores de um CPF.
  * @param string $cpf CPF com onze números, sem pontuação.
  * @return bool Verdadeiro quando o CPF é válido.
@@ -292,9 +311,9 @@ function mensagemBanco($erro)
  * @param mixed $valor Número que será exibido.
  * @return string Número com duas casas decimais.
  */
-function formatarNumero($valor)
+function formatarNumero($valor, $casasDecimais = 2)
 {
-    return number_format((float) $valor, 2, ',', '.');
+    return number_format((float) $valor, $casasDecimais, ',', '.');
 }
 
 /**

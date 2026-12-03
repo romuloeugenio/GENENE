@@ -52,7 +52,7 @@ $quantidadeVisivel = 0;
 // Calcula o total e a visibilidade inicial usando o mesmo período da pesquisa.
 foreach ($registros as $registro) {
     if ($registro['data_producao'] >= $inicio && $registro['data_producao'] <= $fim) {
-        $totalProducao += (float) $registro['kwh_gerado'];
+        $totalProducao += (float) $registro['mwh_gerado'];
         $quantidadeVisivel++;
     }
 }
@@ -86,17 +86,17 @@ require __DIR__ . '/../header.php';
                                 <th>ID</th>
                                 <th>Usina</th>
                                 <th>Data de produção</th>
-                                <th>Energia gerada (kWh)</th>
+                                <th>Energia gerada (MWh)</th>
                                 <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($registros as $registro): ?>
-                                <tr class="linha-registro" data-data="<?= escapar($registro['data_producao']) ?>" data-kwh="<?= escapar($registro['kwh_gerado']) ?>" <?= $registro['data_producao'] < $inicio || $registro['data_producao'] > $fim ? 'hidden' : '' ?>>
+                                <tr class="linha-registro" data-data="<?= escapar($registro['data_producao']) ?>" data-mwh="<?= escapar($registro['mwh_gerado']) ?>" <?= $registro['data_producao'] < $inicio || $registro['data_producao'] > $fim ? 'hidden' : '' ?>>
                                     <td><?= escapar($registro['id']) ?></td>
                                     <td><?= escapar($registro['nome_usina']) ?></td>
                                     <td><?= escapar(formatarData($registro['data_producao'])) ?></td>
-                                    <td><?= escapar(formatarNumero($registro['kwh_gerado'])) ?></td>
+                                    <td><?= escapar(formatarNumero($registro['mwh_gerado'], 3)) ?></td>
                                     <td>
                                         <div class="acoes">
                                             <?php if (podeEditar()): ?>
@@ -133,7 +133,7 @@ require __DIR__ . '/../header.php';
                     <?php endif; ?>
                     <section class="total-producao" aria-live="polite">
                         <p>Total de produção de energia no período</p>
-                        <strong><span id="total-producao"><?= escapar(formatarNumero($totalProducao)) ?></span> kWh</strong>
+                        <strong><span id="total-producao"><?= escapar(formatarNumero($totalProducao)) ?></span> MWh</strong>
                         <p>Considera os registros da pesquisa. Sem datas, inclui todo o período.</p>
                     </section>
                 </div>

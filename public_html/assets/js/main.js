@@ -206,7 +206,7 @@ function normalizarTexto(texto) {
 /**
  * Filtra a tabela por texto e, na produção, pelo período inclusivo informado.
  * Parâmetros: nenhum. Lê a pesquisa, as datas opcionais e as linhas do documento.
- * @returns {void} Atualiza as linhas visíveis, o aviso de período e o total em mWh.
+ * @returns {void} Atualiza as linhas visíveis, o aviso de período e o total em MWh.
  */
 function pesquisarTabela() {
     const pesquisa = normalizarTexto(document.getElementById('pesquisar').value.trim());
@@ -232,7 +232,7 @@ function pesquisarTabela() {
 
         if (!linha.hidden) {
             quantidade++;
-            total += Number(linha.dataset.kwh || 0);
+            total += Number(linha.dataset.mwh || 0);
         }
     }
 
@@ -286,7 +286,7 @@ function carregarGraficos() {
 
 /**
  * Mostra a produção de energia sem misturar unidades financeiras.
- * @param {Object} usina Dados com id, rotulos e energia em mWh.
+ * @param {Object} usina Dados com id, rotulos e energia em MWh.
  * @returns {void} Desenha o gráfico de produção da usina.
  */
 function criarGraficoEnergia(usina) {
@@ -297,14 +297,14 @@ function criarGraficoEnergia(usina) {
             datasets: [
                 {
                     type: 'bar',
-                    label: 'Energia realizada (mWh)',
+                    label: 'Energia realizada (MWh)',
                     data: usina.energia,
                     backgroundColor: '#168a72',
                     order: 2
                 },
                 {
                     type: 'line',
-                    label: 'Produção estimada (mWh)',
+                    label: 'Produção estimada (MWh)',
                     data: usina.estimada,
                     borderColor: '#f97316',
                     backgroundColor: '#f97316',
@@ -327,7 +327,7 @@ function criarGraficoEnergia(usina) {
             scales: {
                 y: {
                     beginAtZero: true,
-                    title: { display: true, text: 'mWh' }
+                    title: { display: true, text: 'MWh' }
                 }
             }
         }
@@ -449,7 +449,7 @@ function criarGraficoDespesasTotais(usina) {
 
 /**
  * Compara a produção de todas as usinas com linhas coloridas e legenda no topo.
- * @param {Object} dados Rótulos do período e lista de usinas com nome e energia em mWh.
+ * @param {Object} dados Rótulos do período e lista de usinas com nome e energia em MWh.
  * @returns {void} Desenha o gráfico de linhas acima dos painéis individuais.
  */
 function criarGraficoTodasUsinas(dados) {
@@ -485,7 +485,7 @@ function criarGraficoTodasUsinas(dados) {
             },
             scales: {
                 x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0 } },
-                y: { beginAtZero: true, title: { display: true, text: 'mWh' } }
+                y: { beginAtZero: true, title: { display: true, text: 'MWh' } }
             }
         }
     });
